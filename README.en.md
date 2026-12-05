@@ -18,7 +18,7 @@ The feed and download settings follow Chrome’s display language. English and S
 
 Screenshots of the extension in Simplified Chinese. The artwork was generated for the demo. The artists, artwork details, and activity counts are fictional.
 
-![Following feed showing artwork, captions, and artwork controls](docs/screenshots/following-feed.jpg)
+![Full-height following feed with three consecutive posts showing illustrations, a horizontal manga gallery, and artwork controls](docs/screenshots/following-feed.jpg)
 
 ![Manga gallery with side-by-side artwork and a per-page download control](docs/screenshots/manga-gallery.jpg)
 

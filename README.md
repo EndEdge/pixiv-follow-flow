@@ -22,7 +22,7 @@ Chrome Manifest V3 扩展。在「已关注用户的新作」页连续浏览作�
 
 截图来自实际扩展界面。插画为演示生成，作者、作品信息和互动数据均为虚构。
 
-![连续关注流，显示插画、正文和作品操作](docs/screenshots/following-feed.jpg)
+![关注流长截图，三条连续作品展示单图插画、横向漫画和作品操作](docs/screenshots/following-feed.jpg)
 
 ![横向漫画浏览，显示并排页面和单页下载入口](docs/screenshots/manga-gallery.jpg)
 
