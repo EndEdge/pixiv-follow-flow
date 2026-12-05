@@ -1,0 +1,428 @@
+import { unsafeWindow } from '$';
+import { channelEvent } from '@/lib/channelEvent';
+import { historyDb } from '@/lib/db';
+import { CancelError, PermissionError } from '@/lib/error';
+import {
+  EVENT_DIR_HANDLE_NOT_FOUND,
+  EVENT_FILE_HANDLE_NOT_FOUND,
+  EVENT_REQUEST_USER_ACTIVATION,
+  type DirHandleNotFoundEventDetail,
+  type FileHandleNotFoundEventDetail,
+  type RequestUserActivationEventDetail
+} from '@/lib/globalEvents';
+import { logger } from '@/lib/logger';
+import { regexp } from '@/lib/regExp';
+
+export const enum DirHandleStatus {
+  PICKED = 'dirHandle.picked',
+  UNPICK = 'dirHandle.unpick',
+  PICKING = 'dirHandle.picking'
+}
+
+type DirHandleEventArgsMap = {
+  [DirHandleStatus.PICKED]: FileSystemDirectoryHandle;
+  [DirHandleStatus.UNPICK]: never;
+  [DirHandleStatus.PICKING]: never;
+};
+
+export const enum FilenameConflictAction {
+  UNIQUIFY = 'uniquify',
+  OVERWRITE = 'overwrite',
+  PROMPT = 'prompt'
+}
+
+let dirHandle: FileSystemDirectoryHandle | null = null;
+let dirHandleStatus = DirHandleStatus.UNPICK;
+
+const pendingList: [(v: FileSystemDirectoryHandle) => void, (reason?: unknown) => void][] = [];
+
+channelEvent.on(DirHandleStatus.PICKING, () => {
+  logger.info('channelEvnet:DirHandleStatus.PICKING');
+  dirHandleStatus = DirHandleStatus.PICKING;
+});
+
+channelEvent.on(DirHandleStatus.UNPICK, async () => {
+  logger.info('channelEvnet:DirHandleStatus.UNPICK');
+
+  dirHandleStatus = DirHandleStatus.UNPICK;
+  dirHandle = null;
+  rejectPendingList(new Error('Directory handle not found.'));
+});
+
+channelEvent.on<DirHandleEventArgsMap, DirHandleStatus.PICKED>(
+  DirHandleStatus.PICKED,
+  async (handler: FileSystemDirectoryHandle) => {
+    logger.info('channelEvnet:DirHandleStatus.PICKED');
+
+    dirHandleStatus = DirHandleStatus.PICKED;
+    dirHandle = handler;
+
+    if ((await dirHandle.queryPermission({ mode: 'readwrite' })) === 'granted') {
+      resolvePendingList(dirHandle);
+    } else {
+      rejectPendingList(new PermissionError());
+    }
+  }
+);
+
+async function getPersistedDirHanle(): Promise<FileSystemDirectoryHandle | null> {
+  return (await historyDb.getDirectoryHandle()) ?? null;
+}
+
+function setPersistedDirHanle(dirHandle: FileSystemDirectoryHandle): void {
+  historyDb.setDirectoryHandle(dirHandle);
+}
+
+function resolvePendingList(dirHandle: FileSystemDirectoryHandle) {
+  if (!pendingList.length) return;
+
+  for (const [resolve] of pendingList) {
+    resolve(dirHandle);
+  }
+
+  pendingList.length = 0;
+}
+
+function rejectPendingList(reason?: unknown) {
+  if (!pendingList.length) return;
+
+  for (const [, reject] of pendingList) {
+    reject(reason);
+  }
+
+  pendingList.length = 0;
+}
+
+function setDirHandleStatus(status: DirHandleStatus.PICKING): void;
+function setDirHandleStatus(status: DirHandleStatus.UNPICK): void;
+function setDirHandleStatus(
+  status: DirHandleStatus.PICKED,
+  dirHandle: FileSystemDirectoryHandle
+): void;
+function setDirHandleStatus(status: DirHandleStatus, dirHandle?: FileSystemDirectoryHandle): void {
+  if (status === DirHandleStatus.PICKING) {
+    dirHandleStatus = DirHandleStatus.PICKING;
+    channelEvent.emit<DirHandleEventArgsMap, DirHandleStatus.PICKING>(DirHandleStatus.PICKING);
+    return;
+  }
+
+  if (status === DirHandleStatus.UNPICK) {
+    dirHandleStatus = DirHandleStatus.UNPICK;
+    channelEvent.emit<DirHandleEventArgsMap, DirHandleStatus.UNPICK>(DirHandleStatus.UNPICK);
+    return;
+  }
+
+  if (!dirHandle) throw new Error('directory handle should not be null.');
+
+  dirHandleStatus = DirHandleStatus.PICKED;
+  channelEvent.emit<DirHandleEventArgsMap, DirHandleStatus.PICKED>(
+    DirHandleStatus.PICKED,
+    dirHandle
+  );
+}
+
+async function verifyPermission(fileHandle: FileSystemDirectoryHandle) {
+  const opts = { mode: 'readwrite' } as const;
+
+  if ((await fileHandle.queryPermission(opts)) === 'granted') {
+    return true;
+  }
+
+  if (navigator.userActivation.isActive) {
+    if ((await fileHandle.requestPermission(opts)) === 'granted') {
+      return true;
+    }
+  } else {
+    if (dirHandleStatus !== DirHandleStatus.PICKING) {
+      setDirHandleStatus(DirHandleStatus.PICKING);
+    }
+
+    const success = await new Promise<boolean>((resolve) => {
+      globalThis.dispatchEvent(
+        new CustomEvent<RequestUserActivationEventDetail>(EVENT_REQUEST_USER_ACTIVATION, {
+          detail: {
+            onAction() {
+              resolve(true);
+            },
+            onClosed() {
+              resolve(false);
+            }
+          }
+        })
+      );
+    });
+
+    if (!success) {
+      setDirHandleStatus(DirHandleStatus.PICKED, fileHandle);
+      return false;
+    }
+
+    const permissionState = await fileHandle.requestPermission(opts);
+
+    setDirHandleStatus(DirHandleStatus.PICKED, fileHandle);
+
+    if (success && permissionState === 'granted') {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+/*
+ * Must be handling a user gesture to show a file picker.
+ * https://bugs.chromium.org/p/chromium/issues/detail?id=1193489
+ * https://developer.mozilla.org/en-US/docs/Web/API/UserActivation/isActive
+ */
+async function getDirHandleByUserAction(
+  userAction: () => Promise<FileSystemDirectoryHandle>
+): Promise<FileSystemDirectoryHandle> {
+  try {
+    if (dirHandleStatus !== DirHandleStatus.PICKING) {
+      setDirHandleStatus(DirHandleStatus.PICKING);
+    }
+
+    dirHandle = await userAction();
+
+    setDirHandleStatus(DirHandleStatus.PICKED, dirHandle);
+
+    resolvePendingList(dirHandle);
+
+    setPersistedDirHanle(dirHandle);
+  } catch (error) {
+    if (dirHandle) {
+      logger.warn(error);
+
+      const hasPermission = await verifyPermission(dirHandle);
+
+      setDirHandleStatus(DirHandleStatus.PICKED, dirHandle);
+
+      if (!hasPermission) {
+        const error = new PermissionError();
+        rejectPendingList(error);
+        throw error;
+      }
+
+      resolvePendingList(dirHandle);
+    } else {
+      setDirHandleStatus(DirHandleStatus.UNPICK);
+      rejectPendingList(error);
+      throw error;
+    }
+  }
+
+  return dirHandle;
+}
+
+async function getRootDirHandle(signal?: AbortSignal) {
+  if (dirHandleStatus === DirHandleStatus.UNPICK) {
+    setDirHandleStatus(DirHandleStatus.PICKING);
+
+    if ((dirHandle = await getPersistedDirHanle())) {
+      const hasPermission = await verifyPermission(dirHandle);
+
+      setDirHandleStatus(DirHandleStatus.PICKED, dirHandle);
+
+      if (!hasPermission) {
+        const error = new PermissionError();
+        rejectPendingList(error);
+        throw error;
+      }
+
+      resolvePendingList(dirHandle);
+
+      return dirHandle;
+    }
+
+    return await getDirHandleByUserAction(() => {
+      return new Promise<FileSystemDirectoryHandle>((resolve, reject) => {
+        globalThis.dispatchEvent(
+          new CustomEvent<DirHandleNotFoundEventDetail>(EVENT_DIR_HANDLE_NOT_FOUND, {
+            detail: {
+              getFileHandle: async () => {
+                try {
+                  const dirHandle = await unsafeWindow.showDirectoryPicker({
+                    id: 'pdl-dir-handle',
+                    mode: 'readwrite'
+                  });
+                  resolve(dirHandle);
+                } catch (error) {
+                  reject(error);
+                }
+              },
+              abort: () => reject(new CancelError())
+            }
+          })
+        );
+
+        signal?.addEventListener(
+          'abort',
+          () => {
+            reject(signal.reason);
+          },
+          { once: true }
+        );
+
+        // push the promise to the pendingList so it can be resolved when the user
+        // selects a directory handle in the setting.
+        pendingList.push([resolve, reject]);
+      });
+    });
+  }
+
+  if (dirHandleStatus === DirHandleStatus.PICKING) {
+    const prom = new Promise<FileSystemDirectoryHandle>((resolve, reject) => {
+      pendingList.push([resolve, reject]);
+    });
+
+    return await prom;
+  }
+
+  if (!dirHandle) throw new Error('DirHandle should not be null.');
+
+  if (!(await verifyPermission(dirHandle))) {
+    const error = new PermissionError();
+    rejectPendingList(error);
+    throw error;
+  }
+
+  return dirHandle;
+}
+
+async function getFileHandle(
+  dirHandle: FileSystemDirectoryHandle,
+  filename: string,
+  filenameConflictAction: FilenameConflictAction,
+  signal?: AbortSignal
+): Promise<FileSystemFileHandle> {
+  if (filenameConflictAction === FilenameConflictAction.OVERWRITE) {
+    return dirHandle.getFileHandle(filename, { create: true });
+  }
+
+  const extIndex = filename.lastIndexOf('.');
+  const ext = filename.slice(extIndex);
+  const name = filename.slice(0, extIndex);
+  // Coordinate the existence check and creation across tabs using the same directory.
+  return navigator.locks.request('pdl-fsa-create-file', { signal }, async () => {
+    for (let suffix = 0; ; suffix++) {
+      signal?.throwIfAborted();
+      const candidate = suffix ? `${name} (${suffix})${ext}` : filename;
+      try {
+        await dirHandle.getFileHandle(candidate);
+      } catch (error) {
+        if (!(error instanceof DOMException)) throw error;
+        if (error.name === 'NotFoundError') return dirHandle.getFileHandle(candidate, { create: true });
+        if (error.name !== 'TypeMismatchError') throw error;
+      }
+      if (filenameConflictAction === FilenameConflictAction.PROMPT) {
+        throw new DOMException('Choose a different filename.', 'NotFoundError');
+      }
+    }
+  });
+}
+
+export async function saveFile(
+  filenameConflictAction: FilenameConflictAction,
+  blob: Blob,
+  path: string,
+  signal?: AbortSignal,
+  directory?: FileSystemDirectoryHandle
+): Promise<void> {
+  if (directory && (await directory.queryPermission({ mode: 'readwrite' })) !== 'granted') {
+    throw new Error('R-18 文件夹的写入权限已失效，请在下载设置中重新选择该文件夹。');
+  }
+  const rootDirHandle = directory ?? (await getRootDirHandle(signal));
+
+  signal?.throwIfAborted();
+
+  let currentDirHandle: FileSystemDirectoryHandle = rootDirHandle;
+  let fileHandle: FileSystemFileHandle | null = null;
+  let writableStream: FileSystemWritableFileStream | null = null;
+
+  const filenameIndex = path.lastIndexOf('/');
+  const filename = filenameIndex === -1 ? path : path.slice(filenameIndex + 1);
+
+  try {
+    if (filenameIndex !== -1) {
+      const relativePaths = path.slice(0, filenameIndex).split('/');
+
+      for (const dir of relativePaths) {
+        currentDirHandle = await currentDirHandle.getDirectoryHandle(dir, { create: true });
+      }
+    }
+
+    signal?.throwIfAborted();
+    fileHandle = await getFileHandle(currentDirHandle, filename, filenameConflictAction, signal);
+    writableStream = await fileHandle.createWritable();
+  } catch (error) {
+    if (!(error instanceof DOMException && error.name === 'NotFoundError')) {
+      throw error;
+    }
+
+    fileHandle = await new Promise<FileSystemFileHandle>((resolve, reject) => {
+      const extIndex = filename.lastIndexOf('.');
+      const ext = filename.slice(extIndex + 1);
+      const mimeType = regexp.imageExt.test(ext) ? `image/${ext}` : `video/${ext}`;
+
+      globalThis.dispatchEvent(
+        new CustomEvent<FileHandleNotFoundEventDetail>(EVENT_FILE_HANDLE_NOT_FOUND, {
+          detail: {
+            signal,
+            path,
+            getFileHandle: async () => {
+              try {
+                const fileHandle = await unsafeWindow.showSaveFilePicker({
+                  startIn: currentDirHandle,
+                  suggestedName: filename,
+                  types: [
+                    {
+                      description: 'Media',
+                      accept: { [mimeType]: '.' + ext } as Record<
+                        `${string}/${string}`,
+                        `.${string}`
+                      >
+                    }
+                  ]
+                });
+                resolve(fileHandle);
+              } catch (error) {
+                reject(error);
+              }
+            },
+            abort: () => reject(new CancelError())
+          }
+        })
+      );
+
+      signal?.addEventListener(
+        'abort',
+        () => {
+          reject(signal.reason);
+        },
+        { once: true }
+      );
+    });
+  }
+
+  try {
+    signal?.throwIfAborted();
+    writableStream ??= await fileHandle.createWritable();
+    await writableStream.write(blob);
+    signal?.throwIfAborted();
+    await writableStream.close();
+  } catch (error) {
+    // createWritable commits on close. Abort a failed write without deleting
+    // an existing file the user chose to overwrite.
+    await writableStream?.abort().catch(() => {});
+    throw error;
+  }
+}
+
+export function selectRootDirHandle() {
+  return getDirHandleByUserAction(() => {
+    return unsafeWindow.showDirectoryPicker({
+      id: 'pdl-dir-handle',
+      mode: 'readwrite'
+    });
+  });
+}

@@ -1,0 +1,925 @@
+{
+  "artworkActions": {
+    "message": "作品操作"
+  },
+  "download": {
+    "message": "下载"
+  },
+  "downloadFullArtwork": {
+    "message": "下载整部作品"
+  },
+  "downloadArtwork": {
+    "message": "下载作品"
+  },
+  "downloaded": {
+    "message": "已下载"
+  },
+  "pageSavedDuplicateHint": {
+    "message": "已单独下载 · 点击按重复下载设置处理"
+  },
+  "formatSavedDuplicateHint": {
+    "message": "当前格式已下载 · 点击按重复下载设置处理"
+  },
+  "unknownDownloadFormat": {
+    "message": "有整部下载记录，格式未知"
+  },
+  "otherDownloadFormat": {
+    "message": "已按其他方式保存整部作品"
+  },
+  "downloadHistoryExists": {
+    "message": "有下载记录"
+  },
+  "like": {
+    "message": "点赞"
+  },
+  "bookmark": {
+    "message": "收藏"
+  },
+  "moreActions": {
+    "message": "更多操作"
+  },
+  "bookmarkAndDownload": {
+    "message": "收藏并下载"
+  },
+  "zipOnce": {
+    "message": "整部 ZIP · 仅本次"
+  },
+  "separatePagesOnce": {
+    "message": "逐页保存 · 仅本次"
+  },
+  "publicBookmark": {
+    "message": "公开收藏"
+  },
+  "privateBookmark": {
+    "message": "非公开收藏"
+  },
+  "share": {
+    "message": "分享"
+  },
+  "copyLink": {
+    "message": "复制链接"
+  },
+  "shareVia": {
+    "message": "其他分享方式…"
+  },
+  "artworkLink": {
+    "message": "作品链接"
+  },
+  "copyLinkManually": {
+    "message": "请手动复制作品链接"
+  },
+  "linkCopied": {
+    "message": "链接已复制"
+  },
+  "shareIncomplete": {
+    "message": "系统分享未完成"
+  },
+  "liked": {
+    "message": "已点赞"
+  },
+  "bookmarked": {
+    "message": "已收藏"
+  },
+  "removeBookmark": {
+    "message": "取消收藏"
+  },
+  "views": {
+    "message": "浏览"
+  },
+  "retry": {
+    "message": "重试"
+  },
+  "bookmarkRemoved": {
+    "message": "已取消收藏"
+  },
+  "preparingDownload": {
+    "message": "准备下载…"
+  },
+  "duplicateDownload": {
+    "message": "已有相同的下载记录。"
+  },
+  "downloadAnyway": {
+    "message": "仍然下载"
+  },
+  "cancel": {
+    "message": "取消"
+  },
+  "saveFailed": {
+    "message": "保存文件失败"
+  },
+  "duplicateSkipped": {
+    "message": "已跳过重复下载。"
+  },
+  "saved": {
+    "message": "已保存。"
+  },
+  "downloadCanceled": {
+    "message": "已取消下载。"
+  },
+  "retryDownload": {
+    "message": "重试下载"
+  },
+  "signInRequired": {
+    "message": "请在 Pixiv 登录后重试。"
+  },
+  "rateLimited": {
+    "message": "Pixiv 请求较多，请稍后重试。"
+  },
+  "contentUnavailable": {
+    "message": "Pixiv 暂时无法提供这项内容。"
+  },
+  "mutingUnavailable": {
+    "message": "暂时无法读取 Pixiv 屏蔽设置，可使用原网格或重试。"
+  },
+  "profileUnavailable": {
+    "message": "作者资料不可用。"
+  },
+  "profileMismatch": {
+    "message": "作者资料不匹配。"
+  },
+  "invalidFeedPage": {
+    "message": "关注页页码无效。"
+  },
+  "feedFormatChanged": {
+    "message": "Pixiv 关注页的数据格式已改变。"
+  },
+  "invalidArtworkId": {
+    "message": "作品编号无效。"
+  },
+  "artworkImagesUnavailable": {
+    "message": "这件作品暂无可用的图片。"
+  },
+  "previewUrlsMissing": {
+    "message": "Pixiv 未提供完整的预览地址。"
+  },
+  "artworkDetailsUnavailable": {
+    "message": "暂时无法读取作品详情。"
+  },
+  "artworkNotVisible": {
+    "message": "这件作品在当前账号下不可查看。"
+  },
+  "animationUnavailable": {
+    "message": "作品没有可播放的动图。"
+  },
+  "animationFrameUrlMissing": {
+    "message": "Pixiv 未提供可识别的动图帧地址。"
+  },
+  "animationFramesMissing": {
+    "message": "Pixiv 未提供动图帧信息。"
+  },
+  "invalidFrameDuration": {
+    "message": "Pixiv 提供的动图帧时长无效。"
+  },
+  "artistWorksUnavailable": {
+    "message": "暂时无法读取作者作品列表。"
+  },
+  "artistThumbnailsUnavailable": {
+    "message": "暂时无法读取作者作品缩略图。"
+  },
+  "relatedUnavailable": {
+    "message": "暂时无法读取相关作品。"
+  },
+  "invalidCommentPage": {
+    "message": "评论页编号无效。"
+  },
+  "commentsUnavailable": {
+    "message": "暂时无法读取作品评论。"
+  },
+  "installMenuHint": {
+    "message": "请在 Chrome 菜单的「投放、保存和分享」中选择「将网页安装为应用」。"
+  },
+  "installApp": {
+    "message": "安装 Pixiv 关注流"
+  },
+  "installedAppHint": {
+    "message": "可从 Chrome 应用列表打开 Pixiv 关注流。"
+  },
+  "allWorks": {
+    "message": "全部作品"
+  },
+  "illustrations": {
+    "message": "插画"
+  },
+  "manga": {
+    "message": "漫画"
+  },
+  "expandBio": {
+    "message": "展开简介"
+  },
+  "collapseBio": {
+    "message": "收起简介"
+  },
+  "artistProfile": {
+    "message": "作者资料"
+  },
+  "originalPixivPage": {
+    "message": "Pixiv 原页"
+  },
+  "retryProfile": {
+    "message": "重试加载资料"
+  },
+  "artistWorkTypes": {
+    "message": "作者作品类型"
+  },
+  "loadMore": {
+    "message": "加载更多"
+  },
+  "loadingProfile": {
+    "message": "正在加载作者资料…"
+  },
+  "manageOriginalProfile": {
+    "message": "在原页管理资料"
+  },
+  "openForRequests": {
+    "message": "接受约稿"
+  },
+  "profileLoadFailed": {
+    "message": "作者资料加载失败。"
+  },
+  "loadingWorks": {
+    "message": "正在加载作品…"
+  },
+  "noWorksToShow": {
+    "message": "暂无可显示的作品。"
+  },
+  "noWorksInBatch": {
+    "message": "这批作品没有可显示的内容。"
+  },
+  "artistWorksFailed": {
+    "message": "作者作品加载失败。"
+  },
+  "unfollowing": {
+    "message": "取消中…"
+  },
+  "followingInProgress": {
+    "message": "关注中…"
+  },
+  "followed": {
+    "message": "已关注"
+  },
+  "follow": {
+    "message": "关注"
+  },
+  "unfollow": {
+    "message": "取消关注"
+  },
+  "unfollowHint": {
+    "message": "点击可取消关注"
+  },
+  "followControlUnavailable": {
+    "message": "Pixiv 关注控件暂时不可用，请刷新后重试。"
+  },
+  "followStatusUnknown": {
+    "message": "未能确认关注状态，请重试。"
+  },
+  "followFailed": {
+    "message": "关注失败，请重试。"
+  },
+  "unfollowFailed": {
+    "message": "取消关注失败，请重试。"
+  },
+  "artist": {
+    "message": "作者"
+  },
+  "viewArtistProfile": {
+    "message": "查看作者主页"
+  },
+  "artistHome": {
+    "message": "作者主页"
+  },
+  "viewArtwork": {
+    "message": "查看作品"
+  },
+  "offscreenReason": {
+    "message": "在扩展内读取 Pixiv 媒体、传递原图并保存上游生成的文件。"
+  },
+  "saveCanceled": {
+    "message": "已取消保存。"
+  },
+  "downloadDirectoryDenied": {
+    "message": "没有写入下载目录的权限"
+  },
+  "downloadDirectoryFull": {
+    "message": "下载目录的可用空间不足"
+  },
+  "downloadPathTooLong": {
+    "message": "保存路径或文件名过长"
+  },
+  "downloadBlocked": {
+    "message": "浏览器已阻止保存此文件"
+  },
+  "cannotWriteFile": {
+    "message": "无法写入目标文件"
+  },
+  "chromeInterrupted": {
+    "message": "Chrome 中断了下载"
+  },
+  "chromeInterruptedSentence": {
+    "message": "Chrome 中断了下载。"
+  },
+  "chromeDownloadMissing": {
+    "message": "下载记录已丢失"
+  },
+  "invalidDownloadPath": {
+    "message": "保存路径或文件名无效，请检查下载模板。"
+  },
+  "invalidSaveRequest": {
+    "message": "文件名或原生下载请求无效。"
+  },
+  "onlyOpenPixiv": {
+    "message": "只能打开 Pixiv 原页。"
+  },
+  "expandCaption": {
+    "message": "展开全文"
+  },
+  "automaticTranslation": {
+    "message": "自动翻译 ·"
+  },
+  "translate": {
+    "message": "翻译"
+  },
+  "retryCaption": {
+    "message": "重试加载正文"
+  },
+  "collapseCaption": {
+    "message": "收起"
+  },
+  "expandTruncatedCaption": {
+    "message": "… 展开全文"
+  },
+  "showOriginalText": {
+    "message": "查看原文"
+  },
+  "captionFailed": {
+    "message": "正文加载失败"
+  },
+  "fitImage": {
+    "message": "缩小到适合屏幕"
+  },
+  "actualImageSize": {
+    "message": "放大到原图尺寸"
+  },
+  "artworkPreview": {
+    "message": "作品预览"
+  },
+  "retryOriginalImage": {
+    "message": "原图加载失败 · 重试"
+  },
+  "artwork": {
+    "message": "作品"
+  },
+  "loadingOriginalImage": {
+    "message": "正在加载原图"
+  },
+  "originalImageMissing": {
+    "message": "作品没有原图地址"
+  },
+  "maskedByPixiv": {
+    "message": "按你的 Pixiv 设置隐藏 · 在 Pixiv 原页查看"
+  },
+  "viewArtist": {
+    "message": "查看作者"
+  },
+  "artworkMedia": {
+    "message": "作品图片，可左右翻页"
+  },
+  "previousImage": {
+    "message": "向左翻页"
+  },
+  "nextImage": {
+    "message": "向右翻页"
+  },
+  "retryImage": {
+    "message": "图片加载失败 · 重试"
+  },
+  "artworkImageDataIncomplete": {
+    "message": "作品图片信息不完整"
+  },
+  "downloadSettings": {
+    "message": "下载设置"
+  },
+  "openWindowFailed": {
+    "message": "无法打开窗口，请刷新页面后重试。"
+  },
+  "feedLayout": {
+    "message": "流式"
+  },
+  "gridLayout": {
+    "message": "网格"
+  },
+  "artworkLayout": {
+    "message": "作品显示方式"
+  },
+  "batchDownload": {
+    "message": "批量下载"
+  },
+  "pixivHome": {
+    "message": "Pixiv 首页"
+  },
+  "startPage": {
+    "message": "起始页"
+  },
+  "jumpToPage": {
+    "message": "跳转"
+  },
+  "waitingForGrid": {
+    "message": "等待原页作品列表"
+  },
+  "endOfFeed": {
+    "message": "已到最后一件作品"
+  },
+  "emptyFeed": {
+    "message": "当前没有新作品"
+  },
+  "continueLoading": {
+    "message": "继续加载"
+  },
+  "loadFailed": {
+    "message": "加载失败"
+  },
+  "openSettingsOnFeed": {
+    "message": "请在 Pixiv 关注流或作者作品流打开设置。"
+  },
+  "invalidMediaUrl": {
+    "message": "无法识别 Pixiv 媒体地址。"
+  },
+  "incompleteMediaResponse": {
+    "message": "原图响应不完整。"
+  },
+  "mediaResponseMissing": {
+    "message": "服务器未返回媒体文件。"
+  },
+  "mediaSizeMismatch": {
+    "message": "媒体内容大小与响应不符。"
+  },
+  "unknownMediaRequest": {
+    "message": "未知的媒体请求。"
+  },
+  "chromeSaveFailed": {
+    "message": "Chrome 未能保存文件。"
+  },
+  "downloadConnectionClosed": {
+    "message": "下载连接已关闭。"
+  },
+  "fileMissing": {
+    "message": "没有收到完整文件。"
+  },
+  "invalidMediaFile": {
+    "message": "无效的媒体文件。"
+  },
+  "invalidMediaChunk": {
+    "message": "无效的数据块。"
+  },
+  "fileTransferIncomplete": {
+    "message": "文件传输不完整。"
+  },
+  "signInBeforeFollow": {
+    "message": "请先登录 Pixiv，再点关注。"
+  },
+  "followOperationEnded": {
+    "message": "关注操作已结束。"
+  },
+  "followControlNotOpened": {
+    "message": "Pixiv 未能打开该作者的关注控件。"
+  },
+  "followControlTimeout": {
+    "message": "加载 Pixiv 关注控件超时，请重试。"
+  },
+  "artistFollowControlUnavailable": {
+    "message": "当前无法使用这位作者的 Pixiv 关注控件。"
+  },
+  "followStatusChanged": {
+    "message": "作者状态刚刚更新，请重试。"
+  },
+  "followNotConfirmed": {
+    "message": "Pixiv 未确认关注成功，请重试。"
+  },
+  "unfollowNotConfirmed": {
+    "message": "Pixiv 未确认已取消关注，请重试。"
+  },
+  "artistNotFound": {
+    "message": "找不到当前作者，请重试。"
+  },
+  "followAlreadyUpdating": {
+    "message": "正在更新关注状态，请稍后重试。"
+  },
+  "suggestedArtists": {
+    "message": "Pixiv 推荐作者"
+  },
+  "playAnimation": {
+    "message": "播放动图"
+  },
+  "pauseAnimation": {
+    "message": "暂停动图"
+  },
+  "retryAnimation": {
+    "message": "重试播放动图"
+  },
+  "animationFrameFailed": {
+    "message": "动图帧加载失败"
+  },
+  "animationFailed": {
+    "message": "动图加载失败"
+  },
+  "emojiCalm": {
+    "message": "平静"
+  },
+  "emojiSurprised": {
+    "message": "惊讶"
+  },
+  "emojiFocused": {
+    "message": "认真"
+  },
+  "emojiEnchanted": {
+    "message": "陶醉"
+  },
+  "emojiHappy": {
+    "message": "开心"
+  },
+  "emojiExcited": {
+    "message": "兴奋"
+  },
+  "emojiSinging": {
+    "message": "唱歌"
+  },
+  "emojiCrying": {
+    "message": "哭泣"
+  },
+  "emojiShy": {
+    "message": "害羞"
+  },
+  "emojiLike": {
+    "message": "喜欢"
+  },
+  "emojiInterested": {
+    "message": "感兴趣"
+  },
+  "emojiBlushing": {
+    "message": "脸红"
+  },
+  "emojiFiredUp": {
+    "message": "热血"
+  },
+  "emojiAngry": {
+    "message": "生气"
+  },
+  "emojiSparkle": {
+    "message": "闪亮"
+  },
+  "emojiFlustered": {
+    "message": "慌张"
+  },
+  "emojiContent": {
+    "message": "满足"
+  },
+  "emojiSmiling": {
+    "message": "微笑"
+  },
+  "emojiShocked": {
+    "message": "震惊"
+  },
+  "emojiStaring": {
+    "message": "凝视"
+  },
+  "emojiWinking": {
+    "message": "眨眼"
+  },
+  "emojiSweating": {
+    "message": "流汗"
+  },
+  "emojiSleeping": {
+    "message": "睡觉"
+  },
+  "emojiHeart": {
+    "message": "爱心"
+  },
+  "emojiTears": {
+    "message": "眼泪"
+  },
+  "emojiStar": {
+    "message": "星星"
+  },
+  "showMore": {
+    "message": "显示更多"
+  },
+  "animation": {
+    "message": "动图"
+  },
+  "galleryFailed": {
+    "message": "作品列表加载失败。"
+  },
+  "pixivUser": {
+    "message": "Pixiv 用户"
+  },
+  "pixivSticker": {
+    "message": "Pixiv 贴图"
+  },
+  "stickerPlaceholder": {
+    "message": "［贴图］"
+  },
+  "showReplies": {
+    "message": "查看回复"
+  },
+  "hideReplies": {
+    "message": "收起回复"
+  },
+  "moreReplies": {
+    "message": "更多回复"
+  },
+  "moreComments": {
+    "message": "更多评论"
+  },
+  "loadingReplies": {
+    "message": "正在加载回复…"
+  },
+  "loadingComments": {
+    "message": "正在加载评论…"
+  },
+  "noReplies": {
+    "message": "暂无回复。"
+  },
+  "noComments": {
+    "message": "暂无评论。"
+  },
+  "repliesFailed": {
+    "message": "回复加载失败。"
+  },
+  "commentsFailed": {
+    "message": "评论加载失败。"
+  },
+  "retryReplies": {
+    "message": "重试加载回复"
+  },
+  "retryComments": {
+    "message": "重试加载评论"
+  },
+  "relatedWorks": {
+    "message": "相关作品"
+  },
+  "loadingArtworkDetails": {
+    "message": "正在加载作品详情…"
+  },
+  "artworkDetailsFailed": {
+    "message": "作品详情加载失败。"
+  },
+  "artworkSeries": {
+    "message": "系列作品"
+  },
+  "previousWork": {
+    "message": "上一篇"
+  },
+  "nextWork": {
+    "message": "下一篇"
+  },
+  "comments": {
+    "message": "评论"
+  },
+  "commentsOff": {
+    "message": "作者已关闭评论。"
+  },
+  "moreByArtist": {
+    "message": "作者的其他作品"
+  },
+  "openOriginalFailed": {
+    "message": "无法在浏览器打开 Pixiv 原页，请重试。"
+  },
+  "back": {
+    "message": "返回"
+  },
+  "artworkDetails": {
+    "message": "作品详情"
+  },
+  "artworkRestricted": {
+    "message": "这件作品受当前 Pixiv 显示设置限制。"
+  },
+  "artworkLoadFailed": {
+    "message": "作品加载失败。"
+  },
+  "viewOnPixiv": {
+    "message": "在 Pixiv 原页查看"
+  },
+  "unknownTransfer": {
+    "message": "未知的数据请求。"
+  },
+  "transferCanceled": {
+    "message": "下载已取消。"
+  },
+  "unsupportedMediaRequest": {
+    "message": "不支持的媒体请求。"
+  },
+  "localFileMissing": {
+    "message": "保存请求没有提供本地文件。"
+  },
+  "artworkAlreadyDownloading": {
+    "message": "这件作品正在下载。"
+  },
+  "pageAlreadyDownloading": {
+    "message": "这一页正在下载。"
+  },
+  "selectedPageOutOfRange": {
+    "message": "所选页超出作品页数。"
+  },
+  "requiresArtworkFeed": {
+    "message": "请在 Pixiv 关注流或作者主页使用此功能。"
+  },
+  "signInReload": {
+    "message": "请确认已登录 Pixiv，刷新关注页后重试。"
+  },
+  "bookmarkEntryUnavailable": {
+    "message": "暂时无法读取收藏记录，请刷新后重试。"
+  },
+  "useArtworkAnimationDownload": {
+    "message": "动图请使用作品底栏的下载按钮。"
+  },
+  "incompleteMultiPageImageData": {
+    "message": "Pixiv 返回的多页原图信息不完整。"
+  },
+  "httpError": {
+    "message": "Pixiv 请求失败（HTTP $STATUS$）。",
+    "placeholders": {
+      "status": {
+        "content": "$1"
+      }
+    }
+  },
+  "pageNumber": {
+    "message": "第 $PAGE$ 页",
+    "placeholders": {
+      "page": {
+        "content": "$1"
+      }
+    }
+  },
+  "artworkPageLabel": {
+    "message": "$TITLE$ · 第 $PAGE$ 页",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      },
+      "page": {
+        "content": "$2"
+      }
+    }
+  },
+  "zoomPage": {
+    "message": "放大第 $PAGE$ 页",
+    "placeholders": {
+      "page": {
+        "content": "$1"
+      }
+    }
+  },
+  "feedPosition": {
+    "message": "第 $PAGE$ 页 · $INDEX$ / $TOTAL$ 项",
+    "placeholders": {
+      "page": {
+        "content": "$1"
+      },
+      "index": {
+        "content": "$2"
+      },
+      "total": {
+        "content": "$3"
+      }
+    }
+  },
+  "emptyFeedPage": {
+    "message": "第 $PAGE$ 页没有作品，请尝试较小的页码。",
+    "placeholders": {
+      "page": {
+        "content": "$1"
+      }
+    }
+  },
+  "useCurrentDownloadSettings": {
+    "message": "$LABEL$ · 点击按当前设置下载",
+    "placeholders": {
+      "label": {
+        "content": "$1"
+      }
+    }
+  },
+  "partialDownloadCount": {
+    "message": "已下载 $COUNT$ / $TOTAL$ 页",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "pageNotice": {
+    "message": "第 $PAGE$ 页 · $MESSAGE$",
+    "placeholders": {
+      "page": {
+        "content": "$1"
+      },
+      "message": {
+        "content": "$2"
+      }
+    }
+  },
+  "viewCount": {
+    "message": "$COUNT$ 次浏览",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "likeFailed": {
+    "message": "点赞失败：$ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "bookmarkFailed": {
+    "message": "收藏失败：$ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "removeBookmarkFailed": {
+    "message": "取消收藏失败：$ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "retryBookmark": {
+    "message": "重试收藏"
+  },
+  "retryRemoveBookmark": {
+    "message": "重试取消收藏"
+  },
+  "downloading": {
+    "message": "下载中 $PROGRESS$",
+    "placeholders": {
+      "progress": {
+        "content": "$1"
+      }
+    }
+  },
+  "downloadFailed": {
+    "message": "下载失败：$ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "profileOf": {
+    "message": "$ARTIST$的资料",
+    "placeholders": {
+      "artist": {
+        "content": "$1"
+      }
+    }
+  },
+  "profileHomeOf": {
+    "message": "$NAME$的主页",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "pageCount": {
+    "message": "$COUNT$ 页",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "seriesPart": {
+    "message": "第 $NUMBER$ 话",
+    "placeholders": {
+      "number": {
+        "content": "$1"
+      }
+    }
+  },
+  "appName": {
+    "message": "Pixiv 关注流"
+  },
+  "appDescription": {
+    "message": "在 Pixiv 关注流里浏览作品和作者主页、横向翻看漫画，按自定义规则收藏和下载原图。"
+  },
+  "actionTitle": {
+    "message": "Pixiv 关注流 · 下载设置"
+  },
+  "formatLocale": {
+    "message": "zh-CN"
+  },
+  "mediaTransferTitle": {
+    "message": "Pixiv 媒体传输"
+  }
+}

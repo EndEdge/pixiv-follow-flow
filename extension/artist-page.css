@@ -1,0 +1,114 @@
+.pff-artist-page {
+  color: var(--pff-ink);
+  background: var(--pff-surface);
+}
+.pff-native-profile-ready .pff-artist-view[data-pff-host-artist] .pff-artist-identity { display: none; }
+.pff-artist-tabs .pff-artist-original { margin-inline-start: auto; align-self: center; font-size: 12px; }
+.pff-artist-page:has(.pff-artist-identity a[data-pff-native]) .pff-artist-original { display: none; }
+.pff-native-profile-ready .pff-artist-view[data-pff-host-artist] .pff-artist-original { display: inline-flex; }
+.pff-direct-artist .pff-thread-heading .pff-settings { margin-inline-start: auto; }
+.pff-direct-artist > .pff-notice:not(:empty) { display: block; padding: 4px 16px; }
+.pff-artist-cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 1;
+  max-height: 185px;
+  object-fit: cover;
+}
+.pff-artist-summary { padding: 22px 22px 16px; }
+.pff-artist-heading { display: flex; align-items: center; gap: 14px; }
+.pff-artist-avatar {
+  display: grid;
+  position: relative;
+  flex: none;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  overflow: hidden;
+  border-radius: 50%;
+  color: var(--pff-muted);
+  background: var(--pff-tint);
+  font-size: 23px;
+  font-weight: 650;
+}
+.pff-artist-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pff-artist-names { flex: 1; min-width: 0; }
+.pff-artist-name {
+  margin: 0;
+  font: 700 clamp(20px, 3vw, 25px)/1.25 system-ui, "Microsoft YaHei", sans-serif;
+  overflow-wrap: anywhere;
+}
+.pff-artist-native {
+  display: inline-block;
+  flex: none;
+  padding: 6px 12px;
+  border: 1px solid var(--pff-line);
+  border-radius: 20px;
+  color: var(--pff-ink);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.pff-artist-bio { margin: 12px 0 0; max-width: 65ch; white-space: pre-line; overflow-wrap: anywhere; }
+.pff-artist-bio a, .pff-artist-links a { color: var(--pff-accent); text-decoration: none; }
+.pff-artist-bio a:hover, .pff-artist-links a:hover { text-decoration: underline; }
+.pff-artist-links { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 15px; margin-top: 8px; font-size: 14px; }
+.pff-artist-links a { max-width: 100%; overflow-wrap: anywhere; }
+.pff-artist-tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--pff-line);
+  padding-inline: 12px;
+}
+.pff-artist-tabs a {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  padding: 9px 12px;
+  color: var(--pff-muted);
+  font-size: 14px;
+  font-weight: 550;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.pff-artist-tabs a[aria-current="page"] { color: var(--pff-ink); font-weight: 650; }
+.pff-artist-tabs a[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 12px -1px;
+  height: 2px;
+  background: var(--pff-accent);
+}
+.pff-artist-list-footer, .pff-artist-feedback {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  color: var(--pff-muted);
+  font-size: 13px;
+}
+.pff-artist-list-footer { justify-content: center; padding: 8px 12px; }
+.pff-artist-list-footer:has(.pff-artist-list-status:empty):has(button[hidden]) { padding: 0; }
+.pff-artist-list-status, .pff-artist-profile-status { margin: 4px 0; overflow-wrap: anywhere; }
+.pff-artist-list-status:empty { display: none; }
+.pff-artist-feedback { padding: 4px 12px; }
+.pff-artist-page :is(.pff-artist-load, .pff-artist-retry, .pff-artist-more-bio) {
+  border: 0;
+  padding: 3px 4px;
+  background: transparent;
+  color: var(--pff-accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+.pff-artist-page .pff-artist-more-bio { margin-inline-start: 4px; vertical-align: baseline; }
+@media (hover: hover) {
+  .pff-artist-tabs a:hover, .pff-artist-native:hover { color: var(--pff-ink); background: var(--pff-tint); }
+  .pff-artist-page :is(.pff-artist-load, .pff-artist-retry, .pff-artist-more-bio):hover { text-decoration: underline; }
+}
+@media (max-width: 600px) {
+  .pff-artist-summary { padding: 16px 12px 12px; }
+  .pff-artist-heading { gap: 10px; }
+  .pff-artist-avatar { width: 48px; height: 48px; }
+  .pff-artist-tabs { padding-inline: 3px; }
+}

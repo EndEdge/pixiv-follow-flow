@@ -1,0 +1,925 @@
+{
+  "artworkActions": {
+    "message": "Artwork actions"
+  },
+  "download": {
+    "message": "Download"
+  },
+  "downloadFullArtwork": {
+    "message": "Download all pages"
+  },
+  "downloadArtwork": {
+    "message": "Download artwork"
+  },
+  "downloaded": {
+    "message": "Downloaded"
+  },
+  "pageSavedDuplicateHint": {
+    "message": "Page saved · Click to use your duplicate download settings"
+  },
+  "formatSavedDuplicateHint": {
+    "message": "Current format saved · Click to use your duplicate download settings"
+  },
+  "unknownDownloadFormat": {
+    "message": "Artwork downloaded in an unknown format"
+  },
+  "otherDownloadFormat": {
+    "message": "Artwork downloaded in another format"
+  },
+  "downloadHistoryExists": {
+    "message": "Download history available"
+  },
+  "like": {
+    "message": "Like"
+  },
+  "bookmark": {
+    "message": "Bookmark"
+  },
+  "moreActions": {
+    "message": "More actions"
+  },
+  "bookmarkAndDownload": {
+    "message": "Bookmark and download"
+  },
+  "zipOnce": {
+    "message": "ZIP all pages this time"
+  },
+  "separatePagesOnce": {
+    "message": "Save each page separately this time"
+  },
+  "publicBookmark": {
+    "message": "Bookmark publicly"
+  },
+  "privateBookmark": {
+    "message": "Bookmark privately"
+  },
+  "share": {
+    "message": "Share"
+  },
+  "copyLink": {
+    "message": "Copy link"
+  },
+  "shareVia": {
+    "message": "Share via…"
+  },
+  "artworkLink": {
+    "message": "Artwork link"
+  },
+  "copyLinkManually": {
+    "message": "Copy the artwork link manually"
+  },
+  "linkCopied": {
+    "message": "Link copied"
+  },
+  "shareIncomplete": {
+    "message": "Sharing did not complete"
+  },
+  "liked": {
+    "message": "Liked"
+  },
+  "bookmarked": {
+    "message": "Bookmarked"
+  },
+  "removeBookmark": {
+    "message": "Remove bookmark"
+  },
+  "views": {
+    "message": "Views"
+  },
+  "retry": {
+    "message": "Retry"
+  },
+  "bookmarkRemoved": {
+    "message": "Bookmark removed"
+  },
+  "preparingDownload": {
+    "message": "Preparing download…"
+  },
+  "duplicateDownload": {
+    "message": "This file has already been downloaded."
+  },
+  "downloadAnyway": {
+    "message": "Download anyway"
+  },
+  "cancel": {
+    "message": "Cancel"
+  },
+  "saveFailed": {
+    "message": "Could not save the file"
+  },
+  "duplicateSkipped": {
+    "message": "Duplicate download skipped."
+  },
+  "saved": {
+    "message": "Saved."
+  },
+  "downloadCanceled": {
+    "message": "Download canceled."
+  },
+  "retryDownload": {
+    "message": "Retry download"
+  },
+  "signInRequired": {
+    "message": "Sign in to Pixiv and try again."
+  },
+  "rateLimited": {
+    "message": "Pixiv is receiving too many requests. Try again later."
+  },
+  "contentUnavailable": {
+    "message": "Pixiv could not provide this content right now."
+  },
+  "mutingUnavailable": {
+    "message": "Could not read Pixiv mute settings. Use the original grid or try again."
+  },
+  "profileUnavailable": {
+    "message": "Artist profile unavailable."
+  },
+  "profileMismatch": {
+    "message": "The returned profile belongs to a different artist."
+  },
+  "invalidFeedPage": {
+    "message": "Invalid feed page number."
+  },
+  "feedFormatChanged": {
+    "message": "Pixiv has changed the format of its following feed."
+  },
+  "invalidArtworkId": {
+    "message": "Invalid artwork ID."
+  },
+  "artworkImagesUnavailable": {
+    "message": "No images are available for this artwork."
+  },
+  "previewUrlsMissing": {
+    "message": "Pixiv did not provide all preview image URLs."
+  },
+  "artworkDetailsUnavailable": {
+    "message": "Could not read the artwork details."
+  },
+  "artworkNotVisible": {
+    "message": "This artwork is unavailable to the current account."
+  },
+  "animationUnavailable": {
+    "message": "This work has no playable animation."
+  },
+  "animationFrameUrlMissing": {
+    "message": "Pixiv did not provide valid animation frame URLs."
+  },
+  "animationFramesMissing": {
+    "message": "Pixiv did not provide animation frame data."
+  },
+  "invalidFrameDuration": {
+    "message": "Pixiv returned an invalid animation frame duration."
+  },
+  "artistWorksUnavailable": {
+    "message": "Could not read the artist’s works."
+  },
+  "artistThumbnailsUnavailable": {
+    "message": "Could not read the artist’s thumbnails."
+  },
+  "relatedUnavailable": {
+    "message": "Could not read related works."
+  },
+  "invalidCommentPage": {
+    "message": "Invalid comment page number."
+  },
+  "commentsUnavailable": {
+    "message": "Could not read the artwork comments."
+  },
+  "installMenuHint": {
+    "message": "In the Chrome menu, open Cast, save, and share, then select Install page as app."
+  },
+  "installApp": {
+    "message": "Install Pixiv Following Feed"
+  },
+  "installedAppHint": {
+    "message": "Open Pixiv Following Feed from the Chrome apps list."
+  },
+  "allWorks": {
+    "message": "All works"
+  },
+  "illustrations": {
+    "message": "Illustrations"
+  },
+  "manga": {
+    "message": "Manga"
+  },
+  "expandBio": {
+    "message": "Show more of the profile"
+  },
+  "collapseBio": {
+    "message": "Show less of the profile"
+  },
+  "artistProfile": {
+    "message": "Artist profile"
+  },
+  "originalPixivPage": {
+    "message": "Original Pixiv page"
+  },
+  "retryProfile": {
+    "message": "Retry loading the profile"
+  },
+  "artistWorkTypes": {
+    "message": "Types of work by this artist"
+  },
+  "loadMore": {
+    "message": "Load more"
+  },
+  "loadingProfile": {
+    "message": "Loading artist profile…"
+  },
+  "manageOriginalProfile": {
+    "message": "Manage profile on Pixiv"
+  },
+  "openForRequests": {
+    "message": "Open for requests"
+  },
+  "profileLoadFailed": {
+    "message": "Could not load the artist profile."
+  },
+  "loadingWorks": {
+    "message": "Loading artworks…"
+  },
+  "noWorksToShow": {
+    "message": "No artworks to show."
+  },
+  "noWorksInBatch": {
+    "message": "There are no artworks to show in this batch."
+  },
+  "artistWorksFailed": {
+    "message": "Could not load the artist’s works."
+  },
+  "unfollowing": {
+    "message": "Unfollowing…"
+  },
+  "followingInProgress": {
+    "message": "Following…"
+  },
+  "followed": {
+    "message": "Following"
+  },
+  "follow": {
+    "message": "Follow"
+  },
+  "unfollow": {
+    "message": "Unfollow"
+  },
+  "unfollowHint": {
+    "message": "Click to unfollow"
+  },
+  "followControlUnavailable": {
+    "message": "Pixiv’s follow control is unavailable. Reload the page and try again."
+  },
+  "followStatusUnknown": {
+    "message": "Could not confirm follow status. Try again."
+  },
+  "followFailed": {
+    "message": "Could not follow this artist. Try again."
+  },
+  "unfollowFailed": {
+    "message": "Could not unfollow this artist. Try again."
+  },
+  "artist": {
+    "message": "Artist"
+  },
+  "viewArtistProfile": {
+    "message": "View artist profile"
+  },
+  "artistHome": {
+    "message": "Artist profile"
+  },
+  "viewArtwork": {
+    "message": "View artwork"
+  },
+  "offscreenReason": {
+    "message": "Read Pixiv images and save files processed by the extension."
+  },
+  "saveCanceled": {
+    "message": "Save canceled."
+  },
+  "downloadDirectoryDenied": {
+    "message": "Permission denied for the download folder"
+  },
+  "downloadDirectoryFull": {
+    "message": "The download folder is out of disk space"
+  },
+  "downloadPathTooLong": {
+    "message": "The file name or folder path is too long"
+  },
+  "downloadBlocked": {
+    "message": "Chrome blocked this download"
+  },
+  "cannotWriteFile": {
+    "message": "Could not write the file"
+  },
+  "chromeInterrupted": {
+    "message": "Chrome interrupted the download"
+  },
+  "chromeInterruptedSentence": {
+    "message": "Chrome interrupted the download."
+  },
+  "chromeDownloadMissing": {
+    "message": "The Chrome download entry is missing"
+  },
+  "invalidDownloadPath": {
+    "message": "The file name or folder path is invalid. Check your download templates."
+  },
+  "invalidSaveRequest": {
+    "message": "The file name or download request is invalid."
+  },
+  "onlyOpenPixiv": {
+    "message": "Only Pixiv pages can be opened here."
+  },
+  "expandCaption": {
+    "message": "Show more"
+  },
+  "automaticTranslation": {
+    "message": "Auto-translated ·"
+  },
+  "translate": {
+    "message": "Translate"
+  },
+  "retryCaption": {
+    "message": "Retry loading the caption"
+  },
+  "collapseCaption": {
+    "message": "Show less"
+  },
+  "expandTruncatedCaption": {
+    "message": "… Show more"
+  },
+  "showOriginalText": {
+    "message": "Show original"
+  },
+  "captionFailed": {
+    "message": "Could not load the caption"
+  },
+  "fitImage": {
+    "message": "Fit image to screen"
+  },
+  "actualImageSize": {
+    "message": "Show actual size"
+  },
+  "artworkPreview": {
+    "message": "Artwork preview"
+  },
+  "retryOriginalImage": {
+    "message": "Original image failed to load · Retry"
+  },
+  "artwork": {
+    "message": "Artwork"
+  },
+  "loadingOriginalImage": {
+    "message": "Loading original image"
+  },
+  "originalImageMissing": {
+    "message": "The original image URL is unavailable"
+  },
+  "maskedByPixiv": {
+    "message": "Hidden by your Pixiv settings · View on Pixiv"
+  },
+  "viewArtist": {
+    "message": "View artist"
+  },
+  "artworkMedia": {
+    "message": "Artwork images. Navigate left and right."
+  },
+  "previousImage": {
+    "message": "Previous image"
+  },
+  "nextImage": {
+    "message": "Next image"
+  },
+  "retryImage": {
+    "message": "Image failed to load · Retry"
+  },
+  "artworkImageDataIncomplete": {
+    "message": "Artwork image data is incomplete"
+  },
+  "downloadSettings": {
+    "message": "Download settings"
+  },
+  "openWindowFailed": {
+    "message": "Could not open the browser window. Reload and try again."
+  },
+  "feedLayout": {
+    "message": "Feed"
+  },
+  "gridLayout": {
+    "message": "Grid"
+  },
+  "artworkLayout": {
+    "message": "Artwork layout"
+  },
+  "batchDownload": {
+    "message": "Batch download"
+  },
+  "pixivHome": {
+    "message": "Pixiv home"
+  },
+  "startPage": {
+    "message": "Start page"
+  },
+  "jumpToPage": {
+    "message": "Go"
+  },
+  "waitingForGrid": {
+    "message": "Waiting for the original artwork grid"
+  },
+  "endOfFeed": {
+    "message": "You’ve reached the end of the feed"
+  },
+  "emptyFeed": {
+    "message": "No new artworks"
+  },
+  "continueLoading": {
+    "message": "Keep loading"
+  },
+  "loadFailed": {
+    "message": "Could not load"
+  },
+  "openSettingsOnFeed": {
+    "message": "Open settings from the Pixiv following feed or an artist feed."
+  },
+  "invalidMediaUrl": {
+    "message": "Unrecognized Pixiv media URL."
+  },
+  "incompleteMediaResponse": {
+    "message": "The original image response is incomplete."
+  },
+  "mediaResponseMissing": {
+    "message": "The server did not return a media file."
+  },
+  "mediaSizeMismatch": {
+    "message": "The media size does not match the server response."
+  },
+  "unknownMediaRequest": {
+    "message": "Unknown media request."
+  },
+  "chromeSaveFailed": {
+    "message": "Chrome could not save the file."
+  },
+  "downloadConnectionClosed": {
+    "message": "The download connection closed."
+  },
+  "fileMissing": {
+    "message": "The full file did not arrive."
+  },
+  "invalidMediaFile": {
+    "message": "Invalid media file."
+  },
+  "invalidMediaChunk": {
+    "message": "Invalid file chunk."
+  },
+  "fileTransferIncomplete": {
+    "message": "The file transfer did not complete."
+  },
+  "signInBeforeFollow": {
+    "message": "Sign in to Pixiv before following an artist."
+  },
+  "followOperationEnded": {
+    "message": "The follow operation has ended."
+  },
+  "followControlNotOpened": {
+    "message": "Pixiv could not open this artist’s follow control."
+  },
+  "followControlTimeout": {
+    "message": "Pixiv’s follow control timed out. Try again."
+  },
+  "artistFollowControlUnavailable": {
+    "message": "Pixiv’s follow control for this artist is currently unavailable."
+  },
+  "followStatusChanged": {
+    "message": "This artist’s follow state changed. Try again."
+  },
+  "followNotConfirmed": {
+    "message": "Pixiv did not confirm the follow. Try again."
+  },
+  "unfollowNotConfirmed": {
+    "message": "Pixiv did not confirm the unfollow. Try again."
+  },
+  "artistNotFound": {
+    "message": "Could not find this artist. Try again."
+  },
+  "followAlreadyUpdating": {
+    "message": "Follow status is updating. Try again shortly."
+  },
+  "suggestedArtists": {
+    "message": "Pixiv recommended artists"
+  },
+  "playAnimation": {
+    "message": "Play animation"
+  },
+  "pauseAnimation": {
+    "message": "Pause animation"
+  },
+  "retryAnimation": {
+    "message": "Retry animation"
+  },
+  "animationFrameFailed": {
+    "message": "Could not load an animation frame"
+  },
+  "animationFailed": {
+    "message": "Could not load the animation"
+  },
+  "emojiCalm": {
+    "message": "Calm"
+  },
+  "emojiSurprised": {
+    "message": "Surprised"
+  },
+  "emojiFocused": {
+    "message": "Focused"
+  },
+  "emojiEnchanted": {
+    "message": "Enchanted"
+  },
+  "emojiHappy": {
+    "message": "Happy"
+  },
+  "emojiExcited": {
+    "message": "Excited"
+  },
+  "emojiSinging": {
+    "message": "Singing"
+  },
+  "emojiCrying": {
+    "message": "Crying"
+  },
+  "emojiShy": {
+    "message": "Shy"
+  },
+  "emojiLike": {
+    "message": "Like"
+  },
+  "emojiInterested": {
+    "message": "Interested"
+  },
+  "emojiBlushing": {
+    "message": "Blushing"
+  },
+  "emojiFiredUp": {
+    "message": "Fired up"
+  },
+  "emojiAngry": {
+    "message": "Angry"
+  },
+  "emojiSparkle": {
+    "message": "Sparkle"
+  },
+  "emojiFlustered": {
+    "message": "Flustered"
+  },
+  "emojiContent": {
+    "message": "Content"
+  },
+  "emojiSmiling": {
+    "message": "Smiling"
+  },
+  "emojiShocked": {
+    "message": "Shocked"
+  },
+  "emojiStaring": {
+    "message": "Staring"
+  },
+  "emojiWinking": {
+    "message": "Winking"
+  },
+  "emojiSweating": {
+    "message": "Sweating"
+  },
+  "emojiSleeping": {
+    "message": "Sleeping"
+  },
+  "emojiHeart": {
+    "message": "Heart"
+  },
+  "emojiTears": {
+    "message": "Tears"
+  },
+  "emojiStar": {
+    "message": "Star"
+  },
+  "showMore": {
+    "message": "Show more"
+  },
+  "animation": {
+    "message": "Animation"
+  },
+  "galleryFailed": {
+    "message": "Could not load the artwork list."
+  },
+  "pixivUser": {
+    "message": "Pixiv user"
+  },
+  "pixivSticker": {
+    "message": "Pixiv sticker"
+  },
+  "stickerPlaceholder": {
+    "message": "[Sticker]"
+  },
+  "showReplies": {
+    "message": "Show replies"
+  },
+  "hideReplies": {
+    "message": "Hide replies"
+  },
+  "moreReplies": {
+    "message": "More replies"
+  },
+  "moreComments": {
+    "message": "More comments"
+  },
+  "loadingReplies": {
+    "message": "Loading replies…"
+  },
+  "loadingComments": {
+    "message": "Loading comments…"
+  },
+  "noReplies": {
+    "message": "No replies yet."
+  },
+  "noComments": {
+    "message": "No comments yet."
+  },
+  "repliesFailed": {
+    "message": "Could not load replies."
+  },
+  "commentsFailed": {
+    "message": "Could not load comments."
+  },
+  "retryReplies": {
+    "message": "Retry loading replies"
+  },
+  "retryComments": {
+    "message": "Retry loading comments"
+  },
+  "relatedWorks": {
+    "message": "Related works"
+  },
+  "loadingArtworkDetails": {
+    "message": "Loading artwork details…"
+  },
+  "artworkDetailsFailed": {
+    "message": "Could not load the artwork details."
+  },
+  "artworkSeries": {
+    "message": "Series"
+  },
+  "previousWork": {
+    "message": "Previous work"
+  },
+  "nextWork": {
+    "message": "Next work"
+  },
+  "comments": {
+    "message": "Comments"
+  },
+  "commentsOff": {
+    "message": "The artist turned off comments."
+  },
+  "moreByArtist": {
+    "message": "More by this artist"
+  },
+  "openOriginalFailed": {
+    "message": "Could not open the original Pixiv page in your browser. Try again."
+  },
+  "back": {
+    "message": "Back"
+  },
+  "artworkDetails": {
+    "message": "Artwork details"
+  },
+  "artworkRestricted": {
+    "message": "This artwork is restricted by your current Pixiv settings."
+  },
+  "artworkLoadFailed": {
+    "message": "Could not load the artwork."
+  },
+  "viewOnPixiv": {
+    "message": "View on Pixiv"
+  },
+  "unknownTransfer": {
+    "message": "Unknown data request."
+  },
+  "transferCanceled": {
+    "message": "Download canceled."
+  },
+  "unsupportedMediaRequest": {
+    "message": "Unsupported media request."
+  },
+  "localFileMissing": {
+    "message": "The save request did not include a local file."
+  },
+  "artworkAlreadyDownloading": {
+    "message": "This artwork is already downloading."
+  },
+  "pageAlreadyDownloading": {
+    "message": "This page is already downloading."
+  },
+  "selectedPageOutOfRange": {
+    "message": "The selected page is outside the artwork’s page range."
+  },
+  "requiresArtworkFeed": {
+    "message": "Use this action from the Pixiv following feed or an artist profile."
+  },
+  "signInReload": {
+    "message": "Sign in to Pixiv, reload the feed and try again."
+  },
+  "bookmarkEntryUnavailable": {
+    "message": "Could not read the bookmark entry. Reload the page and try again."
+  },
+  "useArtworkAnimationDownload": {
+    "message": "Use the download button beneath the artwork to save an animation."
+  },
+  "incompleteMultiPageImageData": {
+    "message": "Pixiv did not return all original image URLs for this artwork."
+  },
+  "httpError": {
+    "message": "Pixiv request failed (HTTP $STATUS$).",
+    "placeholders": {
+      "status": {
+        "content": "$1"
+      }
+    }
+  },
+  "pageNumber": {
+    "message": "Page $PAGE$",
+    "placeholders": {
+      "page": {
+        "content": "$1"
+      }
+    }
+  },
+  "artworkPageLabel": {
+    "message": "$TITLE$ · Page $PAGE$",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      },
+      "page": {
+        "content": "$2"
+      }
+    }
+  },
+  "zoomPage": {
+    "message": "Zoom in on page $PAGE$",
+    "placeholders": {
+      "page": {
+        "content": "$1"
+      }
+    }
+  },
+  "feedPosition": {
+    "message": "Page $PAGE$ · $INDEX$ of $TOTAL$",
+    "placeholders": {
+      "page": {
+        "content": "$1"
+      },
+      "index": {
+        "content": "$2"
+      },
+      "total": {
+        "content": "$3"
+      }
+    }
+  },
+  "emptyFeedPage": {
+    "message": "Page $PAGE$ has no artwork. Try a lower page number.",
+    "placeholders": {
+      "page": {
+        "content": "$1"
+      }
+    }
+  },
+  "useCurrentDownloadSettings": {
+    "message": "$LABEL$ · Click to download with your current settings",
+    "placeholders": {
+      "label": {
+        "content": "$1"
+      }
+    }
+  },
+  "partialDownloadCount": {
+    "message": "$COUNT$ of $TOTAL$ pages downloaded",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "pageNotice": {
+    "message": "Page $PAGE$ · $MESSAGE$",
+    "placeholders": {
+      "page": {
+        "content": "$1"
+      },
+      "message": {
+        "content": "$2"
+      }
+    }
+  },
+  "viewCount": {
+    "message": "Views: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "likeFailed": {
+    "message": "Could not like the artwork: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "bookmarkFailed": {
+    "message": "Could not bookmark the artwork: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "removeBookmarkFailed": {
+    "message": "Could not remove the bookmark: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "retryBookmark": {
+    "message": "Retry bookmarking"
+  },
+  "retryRemoveBookmark": {
+    "message": "Retry removing the bookmark"
+  },
+  "downloading": {
+    "message": "Downloading $PROGRESS$",
+    "placeholders": {
+      "progress": {
+        "content": "$1"
+      }
+    }
+  },
+  "downloadFailed": {
+    "message": "Download failed: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "profileOf": {
+    "message": "$ARTIST$’s profile",
+    "placeholders": {
+      "artist": {
+        "content": "$1"
+      }
+    }
+  },
+  "profileHomeOf": {
+    "message": "$NAME$’s profile",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "pageCount": {
+    "message": "$COUNT$ pages",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "seriesPart": {
+    "message": "Part $NUMBER$",
+    "placeholders": {
+      "number": {
+        "content": "$1"
+      }
+    }
+  },
+  "appName": {
+    "message": "Pixiv Following Feed"
+  },
+  "appDescription": {
+    "message": "Browse your Pixiv following feed and artist profiles, read manga horizontally, and bookmark or download original images."
+  },
+  "actionTitle": {
+    "message": "Pixiv Following Feed · Download settings"
+  },
+  "formatLocale": {
+    "message": "en"
+  },
+  "mediaTransferTitle": {
+    "message": "Pixiv media transfer"
+  }
+}

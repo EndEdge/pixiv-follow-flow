@@ -1,0 +1,94 @@
+.pff-author-preview[popover] {
+  position: fixed;
+  inset: auto;
+  width: min(344px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
+  box-sizing: border-box;
+  margin: 0;
+  padding: 15px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--pff-line, #dbe4e7);
+  border-radius: 15px;
+  background: var(--pff-surface, #fff);
+  color: var(--pff-ink, #172531);
+  box-shadow: 0 7px 26px #10232b30;
+  font: 14px/1.5 system-ui, sans-serif;
+  text-align: start;
+}
+.pff-author-preview[popover]:popover-open { display: block; }
+.pff-author-preview * { box-sizing: border-box; }
+.pff-author-preview a { color: inherit; text-decoration: none; }
+.pff-author-preview a:focus-visible, .pff-author-preview button:focus-visible {
+  outline: 2px solid var(--pff-accent, #116756);
+  outline-offset: 2px;
+}
+.pff-profile-heading, .pff-profile-link, .pff-profile-footer { display: flex; align-items: center; gap: 9px; }
+.pff-profile-heading { justify-content: space-between; }
+.pff-profile-link { min-width: 0; }
+.pff-profile-avatar { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; flex: none; }
+.pff-profile-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 18px; }
+.pff-profile-link:hover .pff-profile-name { text-decoration: underline; }
+.pff-profile-follow, .pff-profile-status {
+  color: var(--pff-muted, #5b6a73);
+  font-size: 12px;
+}
+.pff-profile-follow { flex: none; }
+.pff-follow-control { display: inline-flex; flex-direction: column; align-items: end; min-width: 0; }
+.pff-shell button.pff-follow-button {
+  display: inline-grid;
+  place-items: center;
+  padding: 3px 11px;
+  border: 1px solid var(--pff-line);
+  border-radius: 99px;
+  background: transparent;
+  color: var(--pff-accent);
+  font: 600 13px/1.4 system-ui, sans-serif;
+  white-space: nowrap;
+}
+.pff-follow-label, .pff-follow-button::after { grid-area: 1 / 1; }
+.pff-shell button.pff-follow-button[data-followed="true"] { color: var(--pff-muted); }
+.pff-follow-button[data-followed="true"][aria-busy="false"]::after { content: attr(data-action-label); visibility: hidden; }
+.pff-follow-button[data-followed="true"][aria-busy="false"]:focus-visible::after { visibility: visible; }
+.pff-follow-button[data-followed="true"][aria-busy="false"]:focus-visible .pff-follow-label { visibility: hidden; }
+.pff-shell button.pff-follow-button[aria-busy="true"] { cursor: progress; }
+@media (hover: hover) {
+  .pff-shell button.pff-follow-button:not([aria-disabled="true"]):hover { background: var(--pff-tint); }
+  .pff-follow-button[data-followed="true"][aria-busy="false"]:hover::after { visibility: visible; }
+  .pff-follow-button[data-followed="true"][aria-busy="false"]:hover .pff-follow-label { visibility: hidden; }
+}
+@media (any-pointer: coarse) {
+  .pff-card { --pff-avatar-size: 44px; }
+  .pff-shell button.pff-follow-button { min-height: 44px; min-width: 44px; }
+}
+.pff-follow-error { max-width: 22ch; font-size: 12px; color: var(--pff-muted); overflow-wrap: anywhere; }
+.pff-follow-error:empty { display: none; }
+.pff-profile-bio {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+  margin: 9px 0 0;
+  color: var(--pff-muted, #5b6a73);
+}
+.pff-profile-gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin-top: 12px; }
+.pff-profile-tile { display: block; aspect-ratio: 1; overflow: hidden; border-radius: 7px; background: var(--pff-tint, #eef4f5); }
+.pff-profile-tile:hover { outline: 2px solid var(--pff-accent, #116756); }
+.pff-profile-thumb { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pff-profile-footer { justify-content: flex-end; margin-top: 12px; }
+.pff-profile-footer a, .pff-profile-retry {
+  border: 1px solid var(--pff-line, #dbe4e7);
+  border-radius: 18px;
+  background: transparent;
+  color: inherit;
+  padding: 4px 12px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.pff-profile-footer a:hover, .pff-profile-retry:hover { background: var(--pff-tint, #eef4f5); }
+.pff-profile-footer a.pff-profile-request { color: var(--pff-accent, #116756); }
+.pff-profile-status { display: inline-block; margin-top: 8px; }
+.pff-profile-retry { margin: 8px 0 0 6px; }

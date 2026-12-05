@@ -1,0 +1,4 @@
+* text=auto eol=lf
+extension/upstream.js linguist-generated=true
+extension/THIRD-PARTY-NOTICES.txt linguist-generated=true
+vendor/** linguist-vendored=true

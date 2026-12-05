@@ -1,0 +1,12 @@
+/dist/
+/work/
+/outputs/
+/chrome-check-*/
+node_modules/
+*.log
+*.pem
+*.key
+*.crx
+*.har
+.env
+.env.*
