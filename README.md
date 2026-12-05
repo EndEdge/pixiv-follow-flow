@@ -1,6 +1,6 @@
 # Pixiv 关注流
 
-[English](README.en.md)
+**[下载最新 Release 安装包](https://github.com/EndEdge/pixiv-follow-flow/releases/latest)** · [English](README.en.md)
 
 Chrome Manifest V3 扩展。在「已关注用户的新作」页连续浏览作品，横向翻漫画，使用 Pixiv-Downloader 的设置、下载器、收藏和批量任务。
 
@@ -8,8 +8,8 @@ Chrome Manifest V3 扩展。在「已关注用户的新作」页连续浏览作�
 
 ## 安装和更新
 
-1. 在 GitHub 克隆仓库，或通过「Code → Download ZIP」下载源码并解压。
-2. 打开 `chrome://extensions`，启用开发者模式，点击「加载已解压的扩展程序」，选择本项目的 `extension` 文件夹。
+1. 在 [最新 Release](https://github.com/EndEdge/pixiv-follow-flow/releases/latest) 的 **Assets** 下下载 `pixiv-follow-flow-<版本>.zip`，然后解压。
+2. 打开 `chrome://extensions`，启用开发者模式，点击「加载已解压的扩展程序」，选择解压后的 `extension` 文件夹。
 3. 登录 Pixiv，刷新[已关注用户的新作](https://www.pixiv.net/bookmark_new_illust.php)。
 
 更新时把新版本写入最初加载的同一个 `extension` 目录，在扩展管理页重新加载，再刷新 Pixiv 或桌面应用。这样可以沿用现有设置。
@@ -17,6 +17,14 @@ Chrome Manifest V3 扩展。在「已关注用户的新作」页连续浏览作�
 ### 安装桌面应用
 
 在启用了扩展的 Chrome 配置中打开[关注流安装入口](https://www.pixiv.net/bookmark_new_illust.php?pff-install=1)，点击「安装 Pixiv 关注流」，在 Chrome 的对话框中确认应用名称。安装后可从 Windows 应用图标或 `chrome://apps` 启动和管理。每次启动都会进入关注页，登录、下载目录和下载历史与当前 Chrome 配置共用。
+
+## 界面预览
+
+截图来自实际扩展界面。插画为演示生成，作者、作品信息和互动数据均为虚构。
+
+![连续关注流，显示插画、正文和作品操作](docs/screenshots/following-feed.jpg)
+
+![横向漫画浏览，显示并排页面和单页下载入口](docs/screenshots/manga-gallery.jpg)
 
 ## 浏览
 
@@ -55,24 +63,6 @@ Chrome Manifest V3 扩展。在「已关注用户的新作」页连续浏览作�
 - **下载历史**。底栏下载按钮用勾号表示当前格式已保存，省略号表示已保存部分页，时钟表示有其他整部下载记录。移到按钮上可查看说明。单独保存过的图片在右下角保留勾号，保存整部 ZIP 后也可以继续下载其中一张。历史随卡片、批量下载及其他标签页里的保存操作更新。可在设置面板导入 JSON 历史、导出 JSON 或 CSV，并配置重复下载和文件重名的处理方式。
 - **从 1.0 升级**。首次使用时，已有上游设置优先，其次迁移旧扩展保存的命名、打包和收藏偏好。旧的按页与 ZIP 下载记录用于查重。指定目录使用上游页面的文件夹授权，升级后需要在新面板选择一次目标目录。上游设置和历史使用本浏览器的 Pixiv 站点存储，清理站点数据会影响它们。
 
-## 源码与构建
-
-`extension/` 为可直接加载的发布目录。`vendor/pixiv-downloader/` 包含固定版本的上游源码及 Chrome 适配。源码构建使用 Node.js 24。
-
-从项目根目录重建下载模块和第三方许可清单。
-
-```sh
-cd vendor/pixiv-downloader
-npm ci --ignore-scripts --no-audit --no-fund
-npm run build:extension
-cd ../..
-node --test tests/i18n.test.cjs
-```
-
-在 Windows PowerShell 中，如果系统阻止 `npm.ps1`，改用 `npm.cmd`。
-
-关注流的译文在 `extension/_locales/`，下载器的译文在 `vendor/pixiv-downloader/src/locales/`。改动下载器译文后需要重建；新增语言时也应为桌面应用清单提供对应名称。
-
 ## 权限与数据
 
 扩展使用当前浏览器的 Pixiv 登录状态读取关注作品和作者资料。在你选择相应操作时，向 Pixiv 提交关注、点赞或收藏。设置、下载目录授权和下载历史保存在浏览器的扩展或 Pixiv 站点存储中。扩展没有项目自设的服务器或遥测。
@@ -87,3 +77,20 @@ node --test tests/i18n.test.cjs
 ## 许可证
 
 本项目使用 [MIT 许可证](LICENSE)。下载模块基于 Pixiv-Downloader，第三方版权和许可见 [许可清单](extension/THIRD-PARTY-NOTICES.txt)。
+
+## 源码与构建
+
+使用 Node.js 24。从 GitHub 克隆仓库后，可以重建下载模块和第三方许可清单。构建产物写入 `extension/`。
+
+```sh
+git clone https://github.com/EndEdge/pixiv-follow-flow.git
+cd pixiv-follow-flow/vendor/pixiv-downloader
+npm ci --ignore-scripts --no-audit --no-fund
+npm run build:extension
+cd ../..
+node --test tests/i18n.test.cjs
+```
+
+在 Windows PowerShell 中，如果系统阻止 `npm.ps1`，改用 `npm.cmd`。
+
+关注流的译文在 `extension/_locales/`，下载器的译文在 `vendor/pixiv-downloader/src/locales/`。改动下载器译文后需要重建；新增语言时也应为桌面应用清单提供对应名称。
