@@ -241,6 +241,7 @@
     "resetLabeledPath": "撤销对{label}的编辑",
     "applyLabeledPath": "应用{label}",
     "historyImportFailed": "导入失败：{error}",
-    "adultFolderUpdateFailed": "无法更新 R-18 保存位置（{error}）"
+    "adultFolderUpdateFailed": "无法更新 R-18 保存位置（{error}）",
+    "saveFileFailed": "无法保存「{path}」：{error}"
   }
 }

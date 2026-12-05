@@ -1,7 +1,5 @@
 'use strict';
-const {t, locale} = globalThis.PFFI18n;
-document.documentElement.lang = locale;
-document.title = t('mediaTransferTitle');
+const t = (...args) => globalThis.PFFI18n.t(...args);
 
 const effect = 'https://source.pixiv.net/special/seasonal-effect-tag/pixiv-glow-2024/effect.png';
 function mediaURL(value) {
@@ -57,6 +55,9 @@ chrome.runtime.onConnect.addListener(port => {
     if (nativeSave) chrome.runtime.sendMessage({type:'pffCancelSave',token}).catch(()=>{});
   }
   const io = PFFMediaWire.connect(port, async (op,value) => {
+    await PFFI18n.ready;
+    document.documentElement.lang = PFFI18n.locale;
+    document.title = t('mediaTransferTitle');
     if (op === 'read') {
       const {meta,blob} = await readMedia(value,controller.signal,p => io.event('progress',p));
       if (blob) await PFFMediaWire.sendBlob(io,blob,value.structured === true);

@@ -1,3 +1,5 @@
+import { isDownloadCanceled } from './error';
+
 const enum LogLevel {
   info,
   warn,
@@ -8,9 +10,10 @@ function getLogger() {
   const methods = ['info', 'warn', 'error'] as const;
   const style = ['color: green;', 'color: orange;', 'color: red;'];
   const logLevel = import.meta.env.DEV ? LogLevel.info : LogLevel.error;
-  const namePrefix = '[Pixiv Downlaoder] ';
+  const namePrefix = '[Pixiv Downloader] ';
 
   function log(level: LogLevel, args: unknown[]) {
+    if (args.some(isDownloadCanceled)) return;
     if (logLevel > level) return;
     if (level === LogLevel.error) console.error('[Pixiv Downloader]', ...args);
     else console[methods[level]]('%c[Pixiv Downloader]', style[level], ...args);

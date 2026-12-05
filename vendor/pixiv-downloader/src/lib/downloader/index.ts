@@ -76,7 +76,9 @@ class Downloader implements IDownloader {
           if (error.status === 429) {
             err = new RequestError(config.src, error.status);
           } else {
-            err = new Error(`Download failed. ID: ${taskId}.`);
+            const detail = 'error' in error && typeof error.error === 'string' ? error.error : '';
+            err = new Error(detail || `Download failed. ID: ${taskId}.`);
+            if ('name' in error && typeof error.name === 'string') err.name = error.name;
           }
 
           resolve([err, null]);
@@ -142,7 +144,7 @@ class Downloader implements IDownloader {
               if (!(err instanceof TimoutError) || ++retryCount > this.#DOWNLOAD_RETRY) {
                 throw err;
               } else {
-                logger.error(`Download will be retried. Count: ${retryCount}.`, err);
+                logger.warn(`Download will be retried. Count: ${retryCount}.`, err);
               }
             }
           } while (retryCount <= this.#DOWNLOAD_RETRY);

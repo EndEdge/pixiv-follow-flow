@@ -1,6 +1,6 @@
 import { GM_download } from '$';
 import { CancelError, isDownloadCanceled } from '@/lib/error';
-import { logger } from '@/lib/logger';
+import { t } from '@/lib/i18n.svelte';
 
 // 需要下载到子目录的场景
 export async function gmDownload(blob: Blob, path: string, signal?: AbortSignal, conflictAction: 'uniquify' | 'overwrite' | 'prompt' = 'uniquify'): Promise<void> {
@@ -28,8 +28,7 @@ export async function gmDownload(blob: Blob, path: string, signal?: AbortSignal,
     signal?.throwIfAborted();
     if (isDownloadCanceled(error)) throw error;
     const detail = error instanceof Error ? error.message : String(error);
-    const message = `无法保存「${path}」：${detail}`;
-    logger.error(message);
+    const message = t('flow.saveFileFailed', {path, error:detail});
     throw new Error(message, { cause: error });
   } finally {
     if (abort) signal?.removeEventListener('abort', abort);

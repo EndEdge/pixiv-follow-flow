@@ -241,6 +241,7 @@
     "resetLabeledPath": "Undo changes to {label}",
     "applyLabeledPath": "Apply {label}",
     "historyImportFailed": "Import failed: {error}",
-    "adultFolderUpdateFailed": "Could not update the R-18 save location ({error})."
+    "adultFolderUpdateFailed": "Could not update the R-18 save location ({error}).",
+    "saveFileFailed": "Could not save “{path}”: {error}"
   }
 }

@@ -57,3 +57,21 @@ test('localized app names share one install identity and launch URL', () => {
   assert.equal(apps[0].name, chinese.appName.message);
   assert.equal(apps[1].name, english.appName.message);
 });
+
+test('offscreen messages load without chrome.i18n and retain substitutions', async () => {
+  for (const [locale,catalog] of [['en',english],['zh-CN',chinese]]) {
+    const requests = [];
+    const context = {
+      chrome: {runtime: {
+        async sendMessage(message) {assert.equal(message.type,'pffUiLocale');return locale;},
+        getURL(file) {requests.push(file);return file;}
+      }},
+      async fetch() {return {ok:true,json:async () => catalog};}
+    };
+    vm.runInNewContext(read('i18n.js'),context);
+    await context.PFFI18n.ready;
+    assert.equal(context.PFFI18n.locale,locale);
+    assert.deepEqual(requests,['_locales/'+(locale==='en'?'en':'zh_CN')+'/messages.json']);
+    assert.equal(context.PFFI18n.t('feedPosition',2,4,42),locale==='en'?'Page 2 · 4 of 42':'第 2 页 · 4 / 42 项');
+  }
+});

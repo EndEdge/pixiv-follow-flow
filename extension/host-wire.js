@@ -1,7 +1,7 @@
 // One port represents one media operation. On Chrome 148+ the manifest opts in
 // to structured-clone messaging; older Chrome transports bounded chunks.
 (() => {
-  const {t} = globalThis.PFFI18n;
+  const t = (...args) => globalThis.PFFI18n.t(...args);
   function connect(port, onRequest, onEvent = () => {}) {
     let sequence = 0;
     const pending = new Map();

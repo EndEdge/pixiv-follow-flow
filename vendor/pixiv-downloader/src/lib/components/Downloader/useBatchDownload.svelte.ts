@@ -417,7 +417,7 @@ export function defineBatchDownload<
         if (isValid) return true;
       }
     } catch (error) {
-      console.error(error);
+      logger.error(error);
     }
 
     return false;
@@ -767,7 +767,11 @@ export function defineBatchDownload<
                   writeLog('Error', new Error('Http status: 429, wait for 30 seconds.'));
                 }
 
-                logger.error(error);
+                if (error instanceof RequestError && error.status === STATUS_CODES_TOO_MANY_REQUEST) {
+                  logger.warn('Download queue rate-limited by the server.', error);
+                } else {
+                  logger.error(error);
+                }
               }
             },
             { signal: taskSingal }

@@ -185,6 +185,7 @@ chrome.runtime.onMessage.addListener((msg,sender,respond)=>{
     return true;
   }
   if(sender.url!==hostURL || sender.tab)return;
+  if(msg.type==='pffUiLocale') {respond(t('formatLocale'));return;}
   if(msg.type==='pffNativeSave') {
     nativeSave(msg).then(respond,e=>respond({ok:false,error:e.message,errorType:e.name}));return true;
   }

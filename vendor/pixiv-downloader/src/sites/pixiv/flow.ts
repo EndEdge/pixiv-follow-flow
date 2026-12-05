@@ -1,4 +1,5 @@
 import { t } from '@/lib/i18n.svelte';
+import { logger } from '@/lib/logger';
 import { Pixiv } from './index';
 import { pixivParser, type PixivMeta } from './parser';
 import { pixivApi } from './api';
@@ -141,10 +142,10 @@ export class FlowPixiv extends Pixiv {
         const visibility = options.bookmark === true && !siteFeature.addBookmark ? undefined :
           flowSettings.downloadBookmarkVisibility === 'private' || restricted ? 'private' : 'public';
         social.push(this.bookmark(id, visibility).then(total => options.onBookmarked?.(total)).catch(error =>
-          (options.onBookmarkError ?? console.error)(error, visibility)));
+          (options.onBookmarkError ?? logger.error)(error, visibility)));
       }
       if (!options.retry && siteFeature.likeIllustWhenDownloading && !meta.likeData) {
-        social.push(this.like(id).then(total => options.onLiked?.(total)).catch(options.onLikeError ?? console.error));
+        social.push(this.like(id).then(total => options.onLiked?.(total)).catch(options.onLikeError ?? logger.error));
       }
       try {
         if (saved && !repeat) return {ok:true,skipped:true};

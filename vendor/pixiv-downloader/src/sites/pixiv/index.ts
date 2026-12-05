@@ -56,7 +56,7 @@ export class Pixiv extends SiteInject {
         const userData = await pixivApi.getUserData(userId);
         return userData.imageBig;
       } catch (error) {
-        logger.error(error);
+        logger.warn('Optional artist avatar could not be loaded.', error);
         return '';
       }
     },
