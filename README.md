@@ -1,88 +1,76 @@
-# Pixiv 关注流
+# Pixiv Following Feed
 
-**[下载最新 Release](https://github.com/EndEdge/pixiv-follow-flow/releases/latest)** · [English](README.en.md)
+**[Download the latest Release](https://github.com/EndEdge/pixiv-follow-flow/releases/latest)** · [简体中文](README.zh-CN.md)
 
-Chrome Manifest V3 扩展。通过统一流式入口浏览关注动态、排行榜、作品详情和作者主页，阅读小说、横向翻漫画，并复用 Pixiv-Downloader 的设置、下载器、收藏和批量任务。
+An unofficial Chrome extension for browsing Pixiv following updates, rankings, novels, and artist profiles in one continuous interface. Scroll through a continuous feed, browse artist profiles and comments, swipe through manga pages, and download original images with configurable naming and folders.
 
-## 安装和更新
+## Install
 
-1. 从[最新 Release](https://github.com/EndEdge/pixiv-follow-flow/releases/latest) 下载 `pixiv-follow-flow-<版本>.zip` 并解压。打开 `chrome://extensions`，启用开发者模式，点击「加载已解压的扩展程序」，选择解压后的 `extension` 文件夹。
-2. 后续更新直接写入同一个 `extension` 文件夹。在扩展管理页点击「Pixiv 关注流」的重新加载按钮，再刷新 Pixiv 标签页或应用窗口，即可沿用原有设置。已打开的旧窗口在扩展重载后会提示刷新。
-3. 登录 Pixiv，点击扩展图标或打开[流式入口](https://www.pixiv.net/bookmark_new_illust.php?pff-flow=1)。直接打开 Pixiv 的关注页、排行榜、作品页和作者页时，保留原站布局。
+1. Under **Assets** in the [latest Release](https://github.com/EndEdge/pixiv-follow-flow/releases/latest), download `pixiv-follow-flow-<version>.zip` and extract it.
+2. Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select the extracted `extension` folder.
+3. Sign in to Pixiv and click the extension icon or open the [flow entry](https://www.pixiv.net/bookmark_new_illust.php?pff-flow=1). Ordinary Pixiv URLs retain their original layout.
 
-### 安装桌面应用
+To update, keep the same extension folder, replace its contents with the new version, and reload the extension and Pixiv page. An already-open window may show a refresh notice after the extension reloads; refresh that window to use the new code. For a standalone window, open [the Chrome app installation page](https://www.pixiv.net/bookmark_new_illust.php?pff-install=1) with the extension enabled.
 
-在启用了扩展的 Chrome 配置中打开[关注流安装入口](https://www.pixiv.net/bookmark_new_illust.php?pff-install=1)，点击「安装 Pixiv 关注流」，在 Chrome 的对话框中确认应用名称。安装后可从 Windows 应用图标或 `chrome://apps` 启动和管理。启动页可在侧栏设置中选择关注动态、排行榜或上次浏览的列表。登录、下载目录和下载历史与当前 Chrome 配置共用。
+The feed and download settings follow Chrome’s display language. English and Simplified Chinese are available, with English as the fallback. Pixiv’s own UI and artwork text keep the languages provided by Pixiv.
 
-## 浏览
+## Navigation and rankings
 
-左侧导航可切换关注动态、排行榜和自己的作者主页。「设置」使用页面内弹窗，可选择启动页并打开原有下载设置。浏览器工具栏里的扩展图标打开流式入口。图片列表中的「批量下载」读取当前关注列表或榜单及其筛选条件，继续复用原有分类、标签、页数和已下载过滤。
+The sidebar switches between Following, Rankings, and your profile. Settings open inside the page and offer a start-page choice: Following, Rankings, or the last list. Artwork details and artist profiles open in the main column. Back restores the previous list and gallery position. Original-page links open in a regular browser tab.
 
-流式视图将作品排成连续的单栏，以细线分隔。点击一行的正文、浏览数或空白处可在主栏打开作品详情。鼠标移入时整行轻微变色，返回后回到原来的浏览位置。点图片看原图，作者、标签和操作按钮保留各自入口。正文里的链接保留完整地址。按 Pixiv 设置隐藏的作品提供原页入口，由 Pixiv 处理显示权限。
+Following has Illustrations / Manga and Novels tabs, with age filters and continuous pagination for both. The selected tab is kept when refreshing or reopening the Following start page. Novels open in the same reader used by rankings.
 
-详情会展开全文，显示评论和回复里的行内表情与贴图。作者的其他作品和相关推荐可分别点「显示更多」继续浏览。点关联作品或系列前后篇可进入另一件作品，返回箭头和浏览器后退都可逐级回到原位。
+Following and Rankings place their category tabs at the top. Their filters, date controls, and start-page selector share a compact toolbar. Following uses an All / R-18 segmented switch; the page selector opens a scrollable list with the current start page checked. Selecting a page starts there, rather than resuming an older reading position.
 
-关注流、排行榜、作者列表和作品详情中的动图进入视野后会自动播放，滚出视野或切到后台时暂停。点开后以原始画质播放，支持适合屏幕和原尺寸缩放；点击空白关闭，回到列表原有的播放状态。手动暂停和加载失败重试按钮在图片左下角。
+The refresh icon in the Following toolbar fetches new works without reloading the app. It also refreshes image metadata for edited works. The reading indicator keeps the original page and item positions when duplicate works are removed between pages.
 
-关注动态工具栏右侧的刷新按钮会重新读取新作品及已编辑作品的图片信息。右下方阅读指示保留每页原本的项目位置，翻页去重不会把剩余作品重新编号。
+Rankings cover all works, illustrations, ugoira, manga, and novels. Available daily, weekly, monthly, rookie, original, AI, male, female, and age-rating combinations follow the selected category. The calendar selects historical dates. Pagination pins the ranking date and deduplicates works without changing official ranks. Rank and movement appear in a compact area at the top right of each work. Novels include a language filter and an in-column reader with chapters, page breaks, ruby, jumps, and illustrations.
 
-从地址栏、书签或 Pixiv 原站打开作者主页、插画页和漫画页时，使用 Pixiv 原有布局。从关注流点击头像、作者名、作者悬浮预览或评论者，可在当前主栏打开流式作者页。按住 Ctrl 或 Cmd 点击、中键点击或从右键菜单另开这些链接，也会使用流式布局。刷新保留当前视图，点「Pixiv 原页」可回到官方页面。
+Downloads, naming templates, history, animation conversion, and batch filters reuse Pixiv-Downloader. A batch reads the current illustration list and filters. Image downloads continue when navigating between views. Novels have reading and social controls rather than image-download controls.
 
-流式作者页展示封面、简介及链接，支持切换全部作品、插画、漫画和小说，向下浏览会分批加载。打开作品后，可逐级返回原来的作者列表和关注流。
+## Preview
 
-作品行、作者悬浮预览和流内作者资料共用关注状态。点「关注」即可原地关注，点「已关注」即可原地取消，操作与确认均交给 Pixiv 的原生流程处理。成功后该作者各处的状态同步更新，并保留当前滚动位置。新增关注时，如果 Pixiv 返回推荐，原站的推荐作者面板会在当前页底部出现。
+Novel author links open the author's novels inside the app, including novel covers in the author hover preview. Artist pages switch between illustration, manga, and novel categories. Original-image previews support on-image arrows and keyboard navigation, keep page controls available while zoomed, and close when clicking outside the image.
 
-- 向下浏览会自动接上下一批作品。漫画在同一行横向排列。鼠标慢拖可以停在两页之间，快速甩动后会沿原方向减速滑行，再次按住就能停下。也可以点两侧箭头逐张翻页，或使用触屏、触控板横滑。点图打开原图。信息流仅在接近作品时加载预览。
-- 作者下方显示作品标题和说明，保留换行及可点击的链接。标题和正文合计超过十二行时，点截断处的「… 展开全文」继续阅读，点「收起」折回。标签旁保留 Pixiv 提供的译名，同时显示作品的赞、收藏和浏览次数。
-- Pixiv 为当前语言提供自动译文时，卡片显示「翻译」，点「查看原文」即可切回。标题和说明分别取值，作者手译直接显示。作品没有自动译文或账号已关闭自动翻译时，卡片隐藏切换按钮。
-- 鼠标移到作者头像或名字上，会出现作者简介、关注状态和最近作品，有开放约稿时还会显示入口。鼠标可以移入卡片继续点击。触屏点作者可直接进入主页。
-- 点击图片时，弹窗贴合原图的实际宽高。图片放得下就按原尺寸显示，超出窗口才等比缩小，四周留出可点击的空白。切换横图、竖图或调整窗口大小时会自动适配。点图外或按 Esc 返回原位，左右方向键或在图上横滑可翻页。
-- 打开预览或翻页时直接加载当前页的 Pixiv 原图。图片顶部的细线表示正在加载，浏览器解码出图像后即可显示；渐进式 JPEG 可以边下载边变清晰。原图加载失败时可点「重试」，也可以继续翻页。
-- 在预览里点一下缩小过的大图，会在点击处放大到原图尺寸（100%）。拖动、滚动或在触屏上滑动可以看其他部分，再点一下恢复适屏。切换到另一页时从适屏开始。
-- 图片下方的笑脸可给作品点赞，爱心可收藏或取消收藏，眼睛显示浏览次数。每个数字都对应 Pixiv 的同一项数据。
-- 底栏右侧依次是「更多」「分享」和「下载」。分享菜单可复制作品的官方链接，浏览器支持时也可选择系统分享。最右端的下载图标按默认设置保存整部作品，显示进度和下载历史。「更多」可以指定本次打 ZIP、逐页保存、公开或非公开收藏，也可以收藏并下载。
-- 漫画和多图插画的每张图右下角有单页下载图标。下载一页时可以继续点其他页，各页分别显示下载进度和保存结果。正在下载的页会防止重复点击，整部下载等单页任务结束后可用。桌面上移到图片或使用键盘聚焦时显示图标，触屏上直接显示。图片两侧的箭头用于横向翻页。
+Ugoira automatically plays when visible in Following, Rankings, artist lists, and artwork details. Opening it loads the original-quality animation in the image preview, with fit-to-screen and actual-size zoom. Closing the preview restores the list's playback state. Offscreen and hidden-page animations pause; manual pause and retry remain available.
 
-关注页和排行榜把分类切换直接放在顶部，筛选、日期和起始页整合在一条工具栏。关注页用「全部 / R-18」分段切换；页数按钮打开可滚动的单列下拉菜单，当前起始页打勾，选中后从指定页重新开始，不会复用旧阅读位置。
+Screenshots of the extension in Simplified Chinese. The artwork was generated for the demo. The artists, artwork details, and activity counts are fictional.
 
-关注页顶部可切换「插画·漫画 / 小说」，两种列表都支持年龄筛选、连续翻页与去重。刷新或从启动页重新进入关注动态时保留所选分类。关注小说与排行榜小说使用同一套主栏阅读界面。
+![Full-height following feed with three consecutive posts showing illustrations, a horizontal manga gallery, and artwork controls](docs/screenshots/following-feed.jpg)
 
-## 排行榜
+![Manga gallery with side-by-side artwork and a per-page download control](docs/screenshots/manga-gallery.jpg)
 
-从小说进入作者主页时直接显示作者的小说分类，悬浮预览也展示小说封面；插画、漫画与小说可在同一作者页内切换。原图预览支持两侧箭头、键盘方向键和按钮的 Enter 操作，放大后仍能翻页，点击图片外的空白区域退出。
+## Permissions and data
 
-排行榜接入综合、插画、动图、漫画和小说。榜单类型包含今日、本周、本月、新人、原创、AI 生成、受男性欢迎和受女性欢迎，菜单根据作品分类与全年龄、R-18、R-18G 的官方可用组合联动。小说另有作品语言筛选。
+The extension uses your existing Pixiv session to read your feed and artist profiles. Follow, like, and bookmark requests are sent to Pixiv when you use the corresponding controls or enable those download options. Settings, folder permissions and download history are stored locally in Chrome extension storage or Pixiv site storage. The project runs no backend or telemetry service.
 
-日历在页面内弹出，可选择历史日期并前后切换，或返回最新榜单。列表按官方名次排列，在每条作品右上角显示名次、升降或首次登场，连续翻页固定榜单日期并去重。没有作品、读取失败和重试均在当前页面处理。
+- `storage` stores extension preferences.
+- `downloads` saves originals, archives, and converted animations.
+- `offscreen` processes media within the extension and creates files that Chrome can save.
+- `declarativeNetRequestWithHostAccess` sets the Pixiv referrer on requests from the extension to Pixiv media hosts.
 
-小说显示作者、封面、标题、简介、字数和标签，点击后在主栏阅读，支持章节、分页、注音、跳页和按需加载插图。小说的简介复用十二行折叠与官方译文处理。图片下载和批量下载继续复用 Pixiv-Downloader，小说不提供图片下载控件。
+The extension uses Pixiv’s website interfaces. Changes to those interfaces can affect the feed or downloads.
 
-关注列表与榜单分别记住筛选和阅读位置，作品详情、作者页之间可逐级返回。刷新保持当前路由，关闭后重新打开流式入口按启动页设置进入。切换页面不会中断已开始的图片下载，收藏、关注和下载历史在不同视图之间同步。「在 Pixiv 打开」会在普通浏览器标签中打开原页。
+## License
 
-## 下载与收藏
+[MIT](LICENSE). The downloader is based on Pixiv-Downloader. See the [third-party notices](extension/THIRD-PARTY-NOTICES.txt) for licenses and attribution.
 
-本扩展将 [Pixiv-Downloader 1.12.2](https://github.com/drunkg00se/Pixiv-Downloader/tree/cfc9026d9d20dd99ac79536c17baa30140c82156) 的 Pixiv 解析器、打包和转换逻辑、下载队列、设置组件、收藏接口、历史数据库及批量组件直接编入安装包。网络请求与浏览器下载使用 Chrome 原生扩展接口。运行时使用包内的库和编码器。
+Use [this project's issue tracker](https://github.com/EndEdge/pixiv-follow-flow/issues) for extension feedback. Download settings include a Feedback & credits page linking to this project and acknowledging the upstream download engine.
 
-扩展的问题和改进建议请在[本项目仓库](https://github.com/EndEdge/pixiv-follow-flow/issues)反馈。下载设置中的「反馈与致谢」链接到本项目，并保留下载引擎的来源和许可致谢。
+## Build from source
 
-- **保存位置和文件名**。可保存到浏览器下载目录的指定子目录，也可启用 File System Access，选择并授权其他文件夹。在设置面板中编辑模板，点击对应输入框旁的勾号应用修改。`Pixiv/{artistID}/{date(YYYY-MM)}` 和 `{id}_p{page1}` 会按作者与年月归档，并生成从 001 开始的页码。`{page}` 则按上游习惯从 0 开始。
-- **R-18 独立目录**。在保存位置中开启「单独设置 R-18 保存目录」后，R-18 和 R-18G 作品使用自己的目录模板。默认模板为 `Pixiv/R-18/{artist}`。需要跨盘保存时，选择专用文件夹；将模板留空并点勾即可直接存入所选文件夹。关闭开关后，所有作品再次使用普通目录。
-- **打包和动图**。多图插画、漫画分别设置逐页保存或打 ZIP。新安装默认多图插画逐张保存、漫画打 ZIP。动图可选原帧 ZIP、GIF、APNG、WebP、WebM 或 MP4，并使用对应的质量设置。视频格式使用 Chrome 提供的编码器。
-- **收藏与点赞**。可选下载时同时收藏、附带作品标签、把限制级作品设为非公开，以及下载时点赞。单独收藏可指定公开或非公开。已收藏作品保留现有的可见性和标签。上游设置面板标明的单作品选项按其适用范围执行。
-- **下载历史**。底栏下载按钮用勾号表示当前格式已保存，省略号表示已保存部分页，时钟表示有其他整部下载记录。移到按钮上可查看说明。单独保存过的图片在右下角保留勾号，保存整部 ZIP 后也可以继续下载其中一张。历史随卡片、批量下载及其他标签页里的保存操作更新。可在设置面板导入 JSON 历史、导出 JSON 或 CSV，并配置重复下载和文件重名的处理方式。
-- **从 1.0 升级**。首次使用时，已有上游设置优先，其次迁移旧扩展保存的命名、打包和收藏偏好。旧的按页与 ZIP 下载记录用于查重。指定目录使用上游页面的文件夹授权，升级后需要在新面板选择一次目标目录。上游设置和历史使用本浏览器的 Pixiv 站点存储，清理站点数据会影响它们。
+Use Node.js 24 to rebuild the download module and third-party notices. The build writes its output to `extension/`.
 
-## 源码与构建
-
-`extension/` 为可直接加载的发布目录。`vendor/pixiv-downloader/` 包含固定版本上游源码及 Chrome 适配；`src/extension-entry.ts`、`src/sites/pixiv/flow.ts`、`src/extension-gm.ts` 是页面桥接、卡片操作和 Chrome 运行时入口。依赖与上游许可随包保留在 `extension/THIRD-PARTY-NOTICES.txt`。
-
-从项目根目录重建上游部分：
-
-```powershell
-Set-Location vendor/pixiv-downloader
-npm.cmd ci --ignore-scripts
-npm.cmd run build:extension
-npm.cmd run check:extension
+```sh
+git clone https://github.com/EndEdge/pixiv-follow-flow.git
+cd pixiv-follow-flow/vendor/pixiv-downloader
+npm ci --ignore-scripts --no-audit --no-fund
+npm run build:extension
+npm run check:extension
+cd ../..
+node --test tests/application.test.cjs tests/i18n.test.cjs tests/download-retry.test.cjs tests/logging.test.cjs
 ```
 
-构建将 `upstream.js` 和许可清单写回 `extension/`。重新加载扩展并刷新 Pixiv 标签页即可使用。
+Extension messages live in `extension/_locales/`. Downloader messages live in `vendor/pixiv-downloader/src/locales/` and require a rebuild after editing.
+
+The optional `tests/browser-application.cjs` check uses an isolated Chrome profile and fictional HTTPS responses. Set `PFF_CERT_DIR` to a directory with a local test certificate (`smoke-cert.pem`, `smoke-key.pem`). Install `playwright-core` in your development environment, or point `PFF_PLAYWRIGHT_MODULE` to it, and run `node tests/browser-application.cjs`. It checks native layouts, navigation, rankings, novels, original previews, native follow recommendations, and real temporary downloads. It never uses an existing Chrome profile.
