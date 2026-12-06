@@ -34,11 +34,26 @@ Novel author links open the author's novels inside the app, including novel cove
 
 Ugoira automatically plays when visible in Following, Rankings, artist lists, and artwork details. Opening it loads the original-quality animation in the image preview, with fit-to-screen and actual-size zoom. Closing the preview restores the list's playback state. Offscreen and hidden-page animations pause; manual pause and retry remain available.
 
-Screenshots of the extension in Simplified Chinese. The artwork was generated for the demo. The artists, artwork details, and activity counts are fictional.
+Screenshots of the current extension in English. The artwork was generated for the demo; all artists, artwork details, and activity counts are fictional.
 
-![Full-height following feed with three consecutive posts showing illustrations, a horizontal manga gallery, and artwork controls](docs/screenshots/following-feed.jpg)
+![Full-height following feed with the current sidebar, category tabs, compact toolbar, and three consecutive artwork posts](docs/screenshots/following-feed.jpg)
 
-![Manga gallery with side-by-side artwork and a per-page download control](docs/screenshots/manga-gallery.jpg)
+<details>
+<summary>More screenshots: rankings, artist profiles, and individual-page downloads</summary>
+
+**Rankings** — category tabs, rating and date filters, page selection, and official rank indicators.
+
+![Full-height rankings feed showing all category tabs, the single-row filter toolbar, and rank changes beside each artist](docs/screenshots/rankings.jpg)
+
+**Artist profiles** — profile information and the artist's works in the same continuous column.
+
+![Artist profile with a cover, biography, artwork category tabs, and a continuous list of works](docs/screenshots/artist-profile.jpg)
+
+**Multi-image works** — horizontal browsing and a download control on each image.
+
+![Horizontal multi-image gallery with an individual-page download control, followed by the next post](docs/screenshots/manga-gallery.jpg)
+
+</details>
 
 ## Permissions and data
 
