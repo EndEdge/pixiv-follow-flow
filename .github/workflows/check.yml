@@ -20,5 +20,8 @@ jobs:
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
           npm run build:extension
-      - name: Check localization and download retries
-        run: node --test tests/i18n.test.cjs tests/download-retry.test.cjs tests/logging.test.cjs
+      - name: Check extension types
+        working-directory: vendor/pixiv-downloader
+        run: npm run check:extension -- --output human
+      - name: Check page logic, localization, and downloads
+        run: node --test tests/application.test.cjs tests/i18n.test.cjs tests/download-retry.test.cjs tests/logging.test.cjs

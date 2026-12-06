@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "__MSG_appName__",
-  "version": "1.4.27",
+  "version": "1.5.23",
   "message_serialization": "structured_clone",
   "description": "__MSG_appDescription__",
   "minimum_chrome_version": "116",
@@ -45,20 +45,24 @@
         "https://www.pixiv.net/*"
       ],
       "js": [
+        "context.js",
         "i18n.js",
         "routes.js",
         "app-manifest.js",
         "api.js",
+        "ranking.js",
         "native-follow.js",
         "author.js",
         "caption.js",
+        "novels.js",
         "upstream.js",
         "actions.js",
         "thread.js",
         "thread-animation.js",
         "artist-page.js",
         "work-navigation.js",
-        "feed.js"
+        "feed.js",
+        "application.js"
       ],
       "css": [
         "feed.css",
@@ -68,7 +72,8 @@
         "thread.css",
         "timeline-page.css",
         "artist-page.css",
-        "app-install.css"
+        "app-install.css",
+        "application.css"
       ],
       "run_at": "document_idle"
     }

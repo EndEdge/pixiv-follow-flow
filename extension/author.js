@@ -199,6 +199,7 @@
 
   function bind(anchor, work, signal, feedback) {
     const home = '/users/' + work.userId;
+    const profilePath = home + (work.kind === 'novel' ? '/novels' : '');
     anchor.setAttribute('aria-haspopup', 'dialog');
     anchor.setAttribute('aria-expanded', 'false');
     let enterTimer;
@@ -222,7 +223,7 @@
       panel.setAttribute('role', 'dialog');
       panel.setAttribute('aria-label', t('profileOf', work.artist || t('artist')));
       const header = node('div', 'pff-profile-heading');
-      const profile = link('pff-profile-link', app.routes.artistFlowHref(home));
+      const profile = link('pff-profile-link', app.routes.artistFlowHref(profilePath));
       profile.title = t('viewArtistProfile');
       const avatar = node('img', 'pff-profile-avatar');
       avatar.alt = '';
@@ -306,17 +307,18 @@
         content.replaceChildren(loading);
         let cache = results.get(signal);
         if (!cache) results.set(signal, cache = new Map());
-        const entry = cache.get(work.userId);
+        const cacheKey = profilePath;
+        const entry = cache.get(cacheKey);
         const started = Date.now();
         try {
           let data;
           let checked = started;
           if (entry && started - entry.time < 60000) { data = entry.data; checked = entry.time; }
           else {
-            data = await app.api.author(work.userId, lifetime.signal);
+            data = await app.api.author(work.userId, lifetime.signal, work.kind);
             if (lifetime.signal.aborted) return;
             if (cache.size >= 40) cache.delete(cache.keys().next().value);
-            cache.set(work.userId, {time: started, data});
+            cache.set(cacheKey, {time: started, data});
           }
           if (data.name) name.textContent = data.name;
           if (data.avatar) { avatar.src = data.avatar; avatar.hidden = false; }
@@ -333,7 +335,7 @@
             const gallery = node('div', 'pff-profile-gallery');
             for (const work of data.latest) {
               const title = work.title || t('viewArtwork');
-              const tile = link('pff-profile-tile', '/artworks/' + work.id);
+              const tile = link('pff-profile-tile', work.kind === 'novel' ? '/novel/show.php?id=' + work.id : '/artworks/' + work.id);
               tile.setAttribute('aria-label', title);
               tile.title = title;
               const img = node('img', 'pff-profile-thumb');

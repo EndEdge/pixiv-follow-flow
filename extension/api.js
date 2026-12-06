@@ -11,14 +11,14 @@
     } catch { return ''; }
   }
 
-  async function request(path, init = {}) {
+  async function request(path, init = {}, raw = false) {
     const response = await fetch(path, {credentials: 'same-origin', ...init});
     if (response.status === 401 || response.redirected) throw new Error(t('signInRequired'));
     if (response.status === 429) throw new Error(t('rateLimited'));
     if (!response.ok) throw new Error(t('httpError', response.status));
     const data = await response.json();
     if (data.error) throw new Error(data.message || t('contentUnavailable'));
-    return data.body;
+    return raw ? data : data.body;
   }
 
   let bootstrap;
@@ -87,7 +87,7 @@
       count: Math.max(1, Number(item.pageCount) || 1), type: Number(item.illustType) || 0,
       bookmarked: item.bookmarkData === undefined ? undefined : Boolean(item.bookmarkData),
       liked: item.likeData, likeCount: count(item.likeCount), bookmarkCount: count(item.bookmarkCount),
-      viewCount: count(item.viewCount), tags, masked,
+      viewCount: count(item.viewCount), tags, masked, xRestrict:workRating,
       unavailable: Boolean(!item.userId || (self?.hideAiWorks && item.aiType === 2))
     };
   }
@@ -158,34 +158,62 @@
     if (profile?.userId != null && String(profile.userId) !== id) throw new Error(t('profileMismatch'));
     return typeof profile?.isFollowed === 'boolean' ? profile.isFollowed : undefined;
   }
-  async function author(userId, signal) {
+  async function author(userId, signal, kind) {
     const id = artworkId(userId);
     const [rawProfile, rules, top] = await Promise.all([
       request('/ajax/user/' + id + '?full=1&lang=' + lang(), {signal}), viewerRules(signal),
       request('/ajax/user/' + id + '/profile/top?lang=' + lang(), {signal})
     ]);
     const profile = profileData(id, rawProfile, rules);
-    const latest = visibleWorks({...top?.illusts, ...top?.manga}, rules, id).sort(newestFirst).slice(0, 3);
+    const latest = (kind === 'novel' ? visibleNovels(top?.novels, rules, id) : visibleWorks({...top?.illusts, ...top?.manga}, rules, id)).sort(newestFirst).slice(0, 3);
     const plans = Object.values(top?.requestPlans || {});
     const plan = plans.map(entry => entry?.planId ?? entry?.plan?.planId ?? entry?.id).find(numericId);
     return {...profile, plan:plan ?? profile.plan, latest};
   }
-  async function list(page, mode = 'all', signal) {
+  function normalizeNovel(item, rules) {
+    const work = normalize(item, rules);
+    let cover = '';
+    if (!work.masked && !work.unavailable) {
+      try {
+        const url = new URL(item.coverUrl || item.url || item.urls?.regular || item.urls?.small);
+        if (url.protocol === 'https:' && ['i.pximg.net', 'source.pixiv.net'].includes(url.host) && !url.username && !url.password) cover = url.href;
+      } catch { /* A novel can have no cover. */ }
+    }
+    return {...work, kind:'novel', preview:cover, original:'', count:1,
+      summary:validText(item.description), characters:count(item.characterCount) ?? count(item.textCount) ?? 0,
+      language:validText(item.language)};
+  }
+  function visibleNovels(entries, rules, userId) {
+    const works = new Map();
+    for (const [key, item] of Object.entries(entries || {})) {
+      if (!item || typeof item !== 'object') continue;
+      const id = item.id ?? (Array.isArray(entries) ? '' : key);
+      if (!numericId(id)) continue;
+      const work = normalizeNovel({...item, id, userId: item.userId ?? userId}, rules);
+      if (work.userId === userId && !work.masked && !work.unavailable) works.set(work.id, work);
+    }
+    return [...works.values()];
+  }
+
+  async function list(page, mode = 'all', signal, content = 'all') {
     const number = Number.parseInt(page, 10);
     if (!(number > 0)) throw new Error(t('invalidFeedPage'));
     // Pixiv's followed-artist groups are carried on the native page query.
     // Keep them when advancing the feed rather than reverting to all artists.
     const params = new URLSearchParams(location.search);
+    for (const key of ['pff-flow','pff-native','pff-install']) params.delete(key);
     params.set('p', String(number));
     params.set('mode', mode === 'r18' ? 'r18' : 'all');
     if (!params.has('lang')) params.set('lang', siteLanguage());
-    const body = await request('/ajax/follow_latest/illust?' + params, {signal});
-    const thumbnails = body?.thumbnails?.illust;
+    const type = content === 'novel' ? 'novel' : 'illust';
+    const body = await request('/ajax/follow_latest/' + type + '?' + params, {signal});
+    const thumbnails = body?.thumbnails?.[type];
     if (!Array.isArray(thumbnails) || !Array.isArray(body.page?.ids)) throw new Error(t('feedFormatChanged'));
     const ids = body.page.ids.map(String);
     const rules = ids.length ? await viewerRules(signal) : undefined;
     const byId = new Map(thumbnails.map(item => [String(item.id), item]));
-    const works = ids.map(id => byId.get(id)).filter(Boolean).map(item => ({...normalize(item, rules), followingFeed:true}));
+    const works = ids.map(id => byId.get(id)).filter(Boolean).map(item => type === 'novel'
+      ? normalizeNovel(item, rules) : {...normalize(item, rules), followingFeed:true});
     return {works, hasNext: body.page.isLastPage !== true && ids.length > 0, ids};
   }
 
@@ -262,24 +290,23 @@
     }
     return work;
   }
-  async function animation(id, signal) {
-    const {detail, work} = await visibleDetail(id, signal);
-    const original = imageUrl(detail.urls?.original);
-    if (work.type !== 2 || !original) throw new Error(t('animationUnavailable'));
-    const first = new URL(original);
-    const file = first.pathname.slice(first.pathname.lastIndexOf('/') + 1);
-    const suffix = file.match(/_ugoira0(\.[a-z0-9]+)$/i)?.[1];
-    if (!suffix || file !== work.id + '_ugoira0' + suffix) throw new Error(t('animationFrameUrlMissing'));
+  async function animation(id, signal, {original = false} = {}) {
+    const {work} = await visibleDetail(id, signal);
+    if (work.type !== 2) throw new Error(t('animationUnavailable'));
     const meta = await request('/ajax/illust/' + work.id + '/ugoira_meta?lang=' + lang(), {signal});
     if (!Array.isArray(meta?.frames) || !meta.frames.length) throw new Error(t('animationFramesMissing'));
-    const base = first.pathname.slice(0, -('0' + suffix).length);
-    return meta.frames.map((frame, index) => {
+    const archive = original
+      ? imageUrl(meta.originalSrc) || imageUrl(meta.src)
+      : imageUrl(meta.src) || imageUrl(meta.originalSrc);
+    if (!archive || !new URL(archive).pathname.startsWith('/img-zip-ugoira/img/')) throw new Error(t('animationFrameUrlMissing'));
+    const frames = meta.frames.map(frame => {
       const delay = Number(frame?.delay);
       if (frame?.delay == null || !Number.isFinite(delay) || delay < 0) throw new Error(t('invalidFrameDuration'));
-      const url = new URL(first);
-      url.pathname = base + index + suffix;
-      return {src:url.href, delay:Math.max(1, delay)};
+      if (typeof frame.file !== 'string' || !/^[^/\\]+\.(?:jpe?g|png|gif|webp|avif|bmp)$/i.test(frame.file)) throw new Error(t('animationFramesMissing'));
+      return {file:frame.file, delay:Math.max(1, delay)};
     });
+    const mime = /^image\/(?:jpeg|png|gif|webp|avif|bmp)$/.test(meta.mime_type) ? meta.mime_type : 'application/octet-stream';
+    return await app.upstream.animationFrames(archive, frames, mime, signal);
   }
   async function workExtras(id, signal) {
     const {detail, rules, work} = await visibleDetail(id, signal);
@@ -307,12 +334,12 @@
   async function artistIndex(userId, signal) {
     const id = artworkId(userId);
     const all = await request('/ajax/user/' + id + '/profile/all?lang=' + lang(), {signal});
-    if (!all || (!all.illusts && !all.manga)) throw new Error(t('artistWorksUnavailable'));
+    if (!all || (!all.illusts && !all.manga && !all.novels)) throw new Error(t('artistWorksUnavailable'));
     const sorted = values => distinctIds(values, new Set()).sort((a,b) => Number(b) - Number(a));
     const ids = group => Array.isArray(group) ? group : Object.keys(group || {});
     const illustrations = sorted(ids(all.illusts));
     const manga = sorted(ids(all.manga));
-    return {illustrations, manga, all:sorted([...illustrations, ...manga])};
+    return {illustrations, manga, novels:sorted(ids(all.novels)), all:sorted([...illustrations, ...manga])};
   }
   async function readArtistWorks(userId, ids, known, first, signal) {
     if (!ids.length) return [];
@@ -345,6 +372,18 @@
       }
     }
     return works;
+  }
+  async function artistNovels(userId, ids, signal, profile) {
+    const id = artworkId(userId), batch = distinctIds(ids, new Set());
+    if (!batch.length) return [];
+    const [data, rules] = await Promise.all([
+      request('/ajax/user/' + id + '/profile/novels?' + idQuery('ids', batch), {signal}), viewerRules(signal)
+    ]);
+    if (!data?.works || typeof data.works !== 'object') throw new Error(t('artistThumbnailsUnavailable'));
+    const byId = new Map(visibleNovels(data.works, rules, id).map(work => [work.id, work]));
+    return batch.map(id => byId.get(id)).filter(Boolean).map(work => ({...work,
+      artist:work.artist || profile?.name || '', avatar:work.avatar || profile?.avatar || '',
+      artistFollowed:work.artistFollowed ?? profile?.followed}));
   }
   async function authorPage(work, known, remaining, signal) {
     const first = !remaining;
@@ -433,5 +472,5 @@
       date: detail.createDate || detail.uploadDate};
   }
 
-  app.api = {list, pages, author, artistProfile, artistRelationship, artistIndex, artistWorks, caption, work, workExtras, comments, related, animation};
+  app.api = {request, normalize, normalizeNovel, viewerRules, pageState, imageUrl, siteLanguage, list, pages, clearImageCache:() => pageCache.clear(), author, artistProfile, artistRelationship, artistIndex, artistWorks, artistNovels, caption, work, workExtras, comments, related, animation};
 })();

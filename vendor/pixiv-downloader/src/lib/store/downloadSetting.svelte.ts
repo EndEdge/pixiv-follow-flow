@@ -1,6 +1,6 @@
 import { FilenameConflictAction } from '../downloader/fileSaveAdapters/fileSystemAccess';
 import { env } from '../env';
-import { replaceInvalidChar } from '../util';
+import { replaceInvalidChar, readStoredObject } from '../util';
 import { legacyConfig } from './legacyConfig';
 import { createPersistedStore } from './storage.svelte';
 
@@ -21,6 +21,7 @@ export function normalizeDirectoryTemplate(template: string): string {
   return template.split('/').map(replaceInvalidChar).filter(Boolean).join('/');
 }
 
+export const storedDownloadSettings = readStoredObject<DownloadSettingState>('pdl-download-setting');
 export const downloadSetting = createPersistedStore<DownloadSettingState, DownloadSettingProto>(
   'pdl-download-setting',
   {

@@ -5,6 +5,10 @@
   manifest.rel = 'manifest';
   manifest.href = chrome.runtime.getURL(locale === 'zh-CN' ? 'app.webmanifest' : 'app.en.webmanifest');
   manifest.dataset.pffManifest = '';
+  const theme = document.createElement('meta');
+  theme.name = 'theme-color';
+  theme.content = '#0096fa';
+  theme.dataset.pffThemeColor = '';
   const standalone = matchMedia('(display-mode: standalone)');
   const menuHint = t('installMenuHint');
   let prompt, panel;
@@ -56,12 +60,14 @@
     }
     if (!feed) {
       manifest.remove();
+      theme.remove();
       return;
     }
     // Chrome uses the first manifest link in document order. Leave Pixiv's
     // own link intact so SPA navigation can return to its normal manifest.
     const head = document.head;
     if (head && head.querySelector('link[rel~="manifest" i]') !== manifest) head.prepend(manifest);
+    if (head && head.querySelector('meta[name="theme-color" i]') !== theme) head.prepend(theme);
   }
 
   const head = document.head;

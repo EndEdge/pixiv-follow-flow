@@ -25,7 +25,7 @@ import { likeIllust } from './helpers/likeIllust';
 import type { TemplateData } from '../base/downloadConfig';
 import { t } from '@/lib/i18n.svelte';
 import { ConvertFormat, type QualityOption } from '@/lib/converter/adapter';
-import { downloadSetting } from '@/lib/store/downloadSetting.svelte';
+import { downloadSetting, storedDownloadSettings } from '@/lib/store/downloadSetting.svelte';
 import { flowSettings } from './flowSettings.svelte';
 import { convertSetting } from '@/lib/store/convertSetting.svelte';
 import { PixivTagLocale, siteFeature, type UgoiraFormat } from '@/lib/store/siteFeature.svelte';
@@ -109,6 +109,15 @@ export class Pixiv extends SiteInject {
     },
 
     pageOption: {
+      flow_list: {
+        name: () => (globalThis as any).PFFI18n?.t('currentFlowList') || 'Current list',
+        match: () => {
+          const route = (globalThis as any).PFF?.application?.route;
+          return route && ['following', 'ranking'].includes(route.kind) && route.content !== 'novel';
+        },
+        filterInGenerator: true,
+        fn: (range, checkValidity) => (globalThis as any).PFF.application.batchList(range, checkValidity)
+      },
       self_bookmark_public: {
         name: () => t('downloader.download_type.pixiv_bookmark_public'),
         match(url) {
@@ -165,7 +174,7 @@ export class Pixiv extends SiteInject {
 
       follow_latest_all: {
         name: () => t('downloader.download_type.pixiv_follow_latest_all'),
-        match: regexp.followLatest,
+        match: (url) => !(globalThis as any).PFF && regexp.followLatest.test(url),
         filterInGenerator: true,
         fn: (pageRange, checkValidity) => {
           return pixivParser.followLatestGenerator(pageRange, checkValidity, 'all');
@@ -174,7 +183,7 @@ export class Pixiv extends SiteInject {
 
       follow_latest_r18: {
         name: () => t('downloader.download_type.pixiv_follow_latest_r18'),
-        match: regexp.followLatest,
+        match: (url) => !(globalThis as any).PFF && regexp.followLatest.test(url),
         filterInGenerator: true,
         fn: (pageRange, checkValidity) => {
           return pixivParser.followLatestGenerator(pageRange, checkValidity, 'r18');
@@ -240,24 +249,24 @@ export class Pixiv extends SiteInject {
 
   constructor() {
     if (clientSetting.version === null) {
-      downloadSetting.setDirectoryTemplate(legacyConfig.folderPattern ?? 'pixiv/{artist}');
-      downloadSetting.setFilenameTemplate(
-        legacyConfig.filenamePattern ?? '{artist}_{title}_{id}_p{page}'
-      );
+      if (!Object.hasOwn(storedDownloadSettings, 'directoryTemplate'))
+        downloadSetting.setDirectoryTemplate(legacyConfig.folderPattern ?? 'Pixiv/{artist}');
+      if (!Object.hasOwn(storedDownloadSettings, 'filenameTemplate'))
+        downloadSetting.setFilenameTemplate(legacyConfig.filenamePattern ?? '{id}_{title}_p{page1}');
 
       siteFeature.$update((state) => {
         return {
           ...state,
-          ugoiraFormat: legacyConfig.ugoiraFormat ?? 'zip',
-          mixSeasonalEffect: legacyConfig.mixEffect ?? false,
+          ugoiraFormat: state.ugoiraFormat ?? legacyConfig.ugoiraFormat ?? 'zip',
+          mixSeasonalEffect: state.mixSeasonalEffect ?? legacyConfig.mixEffect ?? false,
           tagLocale:
-            (legacyConfig.tagLang as PixivTagLocale | undefined) ?? PixivTagLocale.JAPANESE,
-          compressMultiIllusts: legacyConfig.bundleIllusts ?? false,
-          compressManga: legacyConfig.bundleManga ?? false,
-          addBookmark: false,
-          bookmarkWithTags: legacyConfig.addBookmarkWithTags ?? false,
-          privateBookmarkIfR18: legacyConfig.privateR18 ?? false,
-          likeIllustWhenDownloading: legacyConfig.likeIllust ?? false
+            state.tagLocale ?? (legacyConfig.tagLang as PixivTagLocale | undefined) ?? PixivTagLocale.JAPANESE,
+          compressMultiIllusts: state.compressMultiIllusts ?? legacyConfig.bundleIllusts ?? false,
+          compressManga: state.compressManga ?? legacyConfig.bundleManga ?? false,
+          addBookmark: state.addBookmark ?? false,
+          bookmarkWithTags: state.bookmarkWithTags ?? legacyConfig.addBookmarkWithTags ?? false,
+          privateBookmarkIfR18: state.privateBookmarkIfR18 ?? legacyConfig.privateR18 ?? false,
+          likeIllustWhenDownloading: state.likeIllustWhenDownloading ?? legacyConfig.likeIllust ?? false
         };
       });
     }

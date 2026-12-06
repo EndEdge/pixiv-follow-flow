@@ -80,13 +80,12 @@ export function outputHistory(
       unknownWhole = true;
     }
   }
-  if (formats.has('files')) {
-    for (let i = 0; i < count; i++) files.add(i);
-  }
-  unknownWhole ||= formats.has('unknown-whole');
+  // A creator may append pages later. Only the recorded page indexes prove
+  // that those originals were saved; an old whole-work marker cannot cover them.
+  unknownWhole ||= formats.has('unknown-whole') || (formats.has('files') && files.size === 0);
   let saved = formats.has(format);
   if (page !== undefined) saved = files.has(page) || (unknownWhole && count === 1);
-  if (format === 'files') saved ||= files.size === count;
+  if (format === 'files') saved = files.size === count;
 
   // The action can have saved a page as an effect video without saving its original image.
   const individual = new Set(files);
@@ -96,7 +95,7 @@ export function outputHistory(
     if (effect) {
       const index = Number(effect[1]);
       if (validPage(index)) individual.add(index);
-    } else if (key === 'zip' || key === 'files' || key.startsWith('ugoira-')) {
+    } else if (key === 'zip' || key.startsWith('ugoira-')) {
       whole = true;
     }
   }

@@ -11,6 +11,7 @@ import {
   type RequestUserActivationEventDetail
 } from '@/lib/globalEvents';
 import { logger } from '@/lib/logger';
+import { t } from '@/lib/i18n.svelte';
 import { regexp } from '@/lib/regExp';
 
 export const enum DirHandleStatus {
@@ -329,7 +330,7 @@ export async function saveFile(
   directory?: FileSystemDirectoryHandle
 ): Promise<void> {
   if (directory && (await directory.queryPermission({ mode: 'readwrite' })) !== 'granted') {
-    throw new Error('R-18 文件夹的写入权限已失效，请在下载设置中重新选择该文件夹。');
+    throw new Error(t('flow.adultFolderPermissionLost'));
   }
   const rootDirHandle = directory ?? (await getRootDirHandle(signal));
 

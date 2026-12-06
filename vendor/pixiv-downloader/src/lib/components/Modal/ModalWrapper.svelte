@@ -28,7 +28,7 @@
 </script>
 
 {#if $modalStore[0]}
-  <div data-theme="skeleton" class="relative rounded-container-token shadow-xl bg-scroll {classes}">
+  <div data-theme="skeleton" class="pff-modal-surface relative rounded-container-token shadow-xl bg-scroll {classes}">
     <section class="overflow-hidden h-full">
       {@render children()}
     </section>
@@ -48,3 +48,18 @@
     </div>
   </div>
 {/if}
+
+<style>
+  .pff-modal-surface {
+    max-width: calc(100dvw - 32px);
+    max-height: calc(100dvh - 32px);
+    background: #fff;
+    color: #0f1419;
+    border: 1px solid #cfd9de;
+  }
+  :global(.dark) .pff-modal-surface {
+    background: #000;
+    color: #e7e9ea;
+    border-color: #2f3336;
+  }
+</style>

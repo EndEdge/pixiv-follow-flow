@@ -1,4 +1,5 @@
 import { logger } from '@/lib/logger';
+import { t } from '@/lib/i18n.svelte';
 import { CancelError, InvalidPostError, isDownloadCanceled, PermissionError, RequestError } from '@/lib/error';
 import { sleep } from '@/lib/util';
 import type { MediaMeta } from '@/sites/base/parser';
@@ -280,7 +281,7 @@ export function defineBatchDownload<
     failedMetaTasks.length = 0;
     unavaliableMetaTasks.length = 0;
 
-    writeLog('Info', 'Reset store.');
+    writeLog('Info', t('flow.batchReset'));
   }
 
   function setDownloading(state: boolean) {
@@ -325,12 +326,12 @@ export function defineBatchDownload<
         : excluded.push(...idOrMeta.map((meta) => meta.id));
       writeLog(
         'Info',
-        `${idOrMeta.length + ' task' + (idOrMeta.length > 1 ? 's were' : ' was')} excluded...`
+        t('flow.batchExcluded', {count:idOrMeta.length})
       );
     } else {
       const id = typeof idOrMeta === 'string' ? idOrMeta : idOrMeta.id;
       excluded.push(id);
-      writeLog('Info', `${id} was excluded...`);
+      writeLog('Info', t('flow.batchItemExcluded', {id}));
     }
   }
 
@@ -358,12 +359,12 @@ export function defineBatchDownload<
         if (typeof arg !== 'string')
           throw new TypeError('`id` is expected to be string, but got ' + typeof arg);
 
-        typeof error === 'string'
-          ? (item.message = `[Fail] ${arg}...${error}`)
-          : (item.message = `[Fail] ${arg}...${error ? error.name + ':' + error.message : ''}`);
+        item.message = t('flow.batchItemFailed', {id:arg, error:typeof error === 'string' ? error : error?.message || ''});
         break;
+      case 'Complete': item.message = t('flow.batchItemComplete', {id:arg as string}); break;
+      case 'Add': item.message = t('flow.batchItemQueued', {id:arg as string}); break;
       default:
-        item.message = `[${type}] ${arg as string}`;
+        item.message = arg as string;
         break;
     }
 
@@ -429,7 +430,7 @@ export function defineBatchDownload<
   ) {
     setDownloading(true);
 
-    writeLog('Info', 'Download start...');
+    writeLog('Info', t('flow.batchStart'));
 
     downloadQueue.start();
 
@@ -486,10 +487,10 @@ export function defineBatchDownload<
 
       generator = getGenerator(pageIdItem, ...restArgs);
 
-      writeLog('Info', 'Waiting for other downloads to finish...');
+      writeLog('Info', t('flow.batchWaiting'));
       await requestDownload();
 
-      writeLog('Info', 'Starting...');
+      writeLog('Info', t('flow.batchStarting'));
       await dispatchDownload(generator, filterInGenerator, signal);
 
       // retry failed downloads
@@ -517,12 +518,12 @@ export function defineBatchDownload<
         const previousErrors = new Map(failed.map(item => [item.id, item.reason]));
         failed = failed.filter(item => hasCanceledPages(item.reason));
 
-        writeLog('Info', 'Retry...');
+        writeLog('Info', t('flow.batchRetry'));
 
         await dispatchDownload(generator, filterInGenerator, signal, previousErrors);
       }
 
-      writeLog('Info', 'Download complete.');
+      writeLog('Info', t('flow.batchComplete'));
     } catch (error) {
       generator?.return();
 
@@ -532,7 +533,7 @@ export function defineBatchDownload<
       }
 
       if (isDownloadCanceled(error)) {
-        writeLog('Info', 'Download canceled.');
+        writeLog('Info', t('flow.batchCanceled'));
         return;
       }
       if (error instanceof Error) {
@@ -574,7 +575,7 @@ export function defineBatchDownload<
     const { downloadAllPages, pageEnd, pageStart } = batchDownloaderState!;
 
     if (!downloadAllPages && pageEnd < pageStart)
-      throw new Error('End page must not be less than the start page.');
+      throw new Error(t('flow.batchRangeInvalid'));
 
     const pageRange: [start: number, end: number] | null = downloadAllPages
       ? null
@@ -764,7 +765,7 @@ export function defineBatchDownload<
                     !batchDownloadSignal.aborted && downloadQueue.start();
                   }, DOWNLOAD_RESUME_TIMEOUT);
 
-                  writeLog('Error', new Error('Http status: 429, wait for 30 seconds.'));
+                  writeLog('Error', new Error(t('flow.batchRateLimit')));
                 }
 
                 if (error instanceof RequestError && error.status === STATUS_CODES_TOO_MANY_REQUEST) {

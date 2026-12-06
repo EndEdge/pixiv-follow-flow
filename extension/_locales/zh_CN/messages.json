@@ -371,6 +371,9 @@
   "loadingOriginalImage": {
     "message": "正在加载原图"
   },
+  "loadingAnimation": {
+    "message": "正在加载动图"
+  },
   "originalImageMissing": {
     "message": "作品没有原图地址"
   },
@@ -418,6 +421,12 @@
   },
   "startPage": {
     "message": "起始页"
+  },
+  "extensionReloadRequired": { "message": "扩展已重新加载，请刷新页面后继续。" },
+  "reloadPage": { "message": "刷新页面" },
+  "pagePickerPage": {
+    "message": "第 $value$ 页",
+    "placeholders": { "value": { "content": "$1" } }
   },
   "jumpToPage": {
     "message": "跳转"
@@ -911,15 +920,211 @@
     "message": "Pixiv 关注流"
   },
   "appDescription": {
-    "message": "在 Pixiv 关注流里浏览作品和作者主页、横向翻看漫画，按自定义规则收藏和下载原图。"
+    "message": "在统一流式应用中浏览 Pixiv 关注动态、排行榜与小说，按自定义路径和命名下载原图。"
   },
   "actionTitle": {
-    "message": "Pixiv 关注流 · 下载设置"
+    "message": "打开 Pixiv 关注流"
   },
   "formatLocale": {
     "message": "zh-CN"
   },
   "mediaTransferTitle": {
     "message": "Pixiv 媒体传输"
+  },
+  "flowNavigation": {
+    "message": "流式导航"
+  },
+  "followingNavigation": {
+    "message": "关注动态"
+  },
+  "refreshFeed": {
+    "message": "刷新动态"
+  },
+  "followingAll": {
+    "message": "全部"
+  },
+  "backToTop": {
+    "message": "返回顶部"
+  },
+  "feedPage": {
+    "message": "$value$ 页",
+    "placeholders": { "value": { "content": "$1" } }
+  },
+  "illustrationsAndManga": {
+    "message": "插画·漫画"
+  },
+  "rankingNavigation": {
+    "message": "排行榜"
+  },
+  "myProfile": {
+    "message": "我的主页"
+  },
+  "settingsNavigation": {
+    "message": "设置"
+  },
+  "rankingContent": {
+    "message": "作品分类"
+  },
+  "rankingMode": {
+    "message": "榜单类型"
+  },
+  "rankingAge": {
+    "message": "年龄筛选"
+  },
+  "allAges": {
+    "message": "全年龄"
+  },
+  "rankingCalendar": {
+    "message": "排行榜日历"
+  },
+  "rankingDate": {
+    "message": "榜单日期"
+  },
+  "latestRanking": {
+    "message": "最新榜单"
+  },
+  "previousDay": {
+    "message": "前一天"
+  },
+  "nextDay": {
+    "message": "后一天"
+  },
+  "startupPage": {
+    "message": "启动页"
+  },
+  "lastList": {
+    "message": "上次浏览的列表"
+  },
+  "apply": {
+    "message": "应用"
+  },
+  "novel": {
+    "message": "小说"
+  },
+  "novelLanguage": {
+    "message": "作品语言"
+  },
+  "allLanguages": {
+    "message": "所有语言"
+  },
+  "otherLanguages": {
+    "message": "其他语言"
+  },
+  "novelCharacters": {
+    "message": "$value$ 字",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "novelJump": {
+    "message": "跳到第 $value$ 页",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "loadIllustration": {
+    "message": "加载插图"
+  },
+  "rankingFormatChanged": {
+    "message": "排行榜数据格式发生变化。"
+  },
+  "rankingDateChanged": {
+    "message": "榜单日期发生变化，请刷新列表后继续。"
+  },
+  "rankingDateMissing": {
+    "message": "榜单未返回日期，请重试，避免混入不同日期的数据。"
+  },
+  "rankingDebut": {
+    "message": "首次登场"
+  },
+  "rankingDebutDescription": {
+    "message": "未出现在上次榜单中。"
+  },
+  "rankingUnchanged": {
+    "message": "持平"
+  },
+  "previousRank": {
+    "message": "之前第 $value$ 名",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "emptyRanking": {
+    "message": "该筛选或日期下没有可用作品。"
+  },
+  "batchListOnly": {
+    "message": "请在图片列表中开始批量下载。"
+  },
+  "currentFlowList": {
+    "message": "当前关注列表 / 排行榜"
+  },
+  "rankType_all": {
+    "message": "综合"
+  },
+  "rankType_illust": {
+    "message": "插画"
+  },
+  "rankType_ugoira": {
+    "message": "动图"
+  },
+  "rankType_manga": {
+    "message": "漫画"
+  },
+  "rankType_novel": {
+    "message": "小说"
+  },
+  "rankMode_daily": {
+    "message": "今日"
+  },
+  "rankMode_weekly": {
+    "message": "本周"
+  },
+  "rankMode_monthly": {
+    "message": "本月"
+  },
+  "rankMode_rookie": {
+    "message": "新人"
+  },
+  "rankMode_original": {
+    "message": "原创"
+  },
+  "rankMode_daily_ai": {
+    "message": "AI 生成"
+  },
+  "rankMode_male": {
+    "message": "受男性欢迎"
+  },
+  "rankMode_female": {
+    "message": "受女性欢迎"
+  },
+  "rankMode_daily_r18": {
+    "message": "今日"
+  },
+  "rankMode_weekly_r18": {
+    "message": "本周"
+  },
+  "rankMode_daily_r18_ai": {
+    "message": "AI 生成"
+  },
+  "rankMode_weekly_r18_ai": {
+    "message": "AI 生成 · 本周"
+  },
+  "rankMode_male_r18": {
+    "message": "受男性欢迎"
+  },
+  "rankMode_female_r18": {
+    "message": "受女性欢迎"
+  },
+  "rankMode_r18g": {
+    "message": "R-18G"
+  },
+  "closeDialog": {
+    "message": "关闭"
   }
 }

@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "../..",
+    "noEmit": true,
+    "checkJs": false
+  },
+  "include": [
+    "src/extension-build.ts",
+    "src/**/*.d.ts",
+    "src/lib/components/**/*.svelte",
+    "src/lib/converter/worker/**/*.ts"
+  ],
+  "references": []
+}

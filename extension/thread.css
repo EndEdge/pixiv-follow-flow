@@ -114,6 +114,7 @@ a.pff-thread-who:hover { text-decoration: underline; }
   background: #10232bd9;
 }
 .pff-animation-toggle svg { width: 20px; height: 20px; }
+.pff-animation-toggle[aria-busy="true"] { cursor: progress; }
 .pff-animation-error {
   position: absolute;
   left: 60px;

@@ -12,7 +12,10 @@
     }
     port.onDisconnect.addListener(() => {
       closed = true;
-      const error = Error(chrome.runtime.lastError?.message || t('downloadConnectionClosed'));
+      let error;
+      try {error = Error(chrome.runtime.lastError?.message || t('downloadConnectionClosed'));}
+      catch (failure) {error = failure;}
+      if (globalThis.PFFContext) error = PFFContext.normalizeError(error);
       for (const item of pending.values()) item.reject(error);
       pending.clear();
       onEvent('disconnect', error);

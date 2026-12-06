@@ -1,5 +1,5 @@
 import { channelEvent } from '../channelEvent';
-import { isPlainObject } from '../util';
+import { isPlainObject, readStoredObject } from '../util';
 import { toStore, type Readable, type Writable } from 'svelte/store';
 
 type DeepPartial<T> = { [K in keyof T]?: T[K] extends object ? DeepPartial<T[K]> : T[K] };
@@ -20,10 +20,12 @@ type LocalStorageState = {
 function mergeDeepState<T extends LocalStorageState>(patch: DeepPartial<T>, stateToPatch: T): T {
   for (const key of Object.keys(patch)) {
     // remove useless states when initializing.
-    if (!(key in stateToPatch)) continue;
+    if (!Object.hasOwn(stateToPatch, key)) continue;
 
     const patchVal = patch[key];
     const stateVal = stateToPatch[key];
+    if (stateVal !== null && (patchVal === null || typeof patchVal !== typeof stateVal ||
+      Array.isArray(patchVal) !== Array.isArray(stateVal) || isPlainObject(patchVal) !== isPlainObject(stateVal))) continue;
 
     if (isPlainObject(patchVal) && isPlainObject(stateVal)) {
       mergeDeepState(patchVal as DeepPartial<LocalStorageState>, stateVal as LocalStorageState);
@@ -52,12 +54,8 @@ export function createPersistedStore<
   let version = 0;
   let syncVersion = 0;
 
-  const storageValue = localStorage.getItem(key);
-
   let state = $state(
-    storageValue
-      ? mergeDeepState(JSON.parse(storageValue), Object.assign({}, initialValue))
-      : initialValue
+    mergeDeepState(readStoredObject<State>(key) as DeepPartial<State>, Object.assign({}, initialValue))
   );
 
   const writable = toStore(

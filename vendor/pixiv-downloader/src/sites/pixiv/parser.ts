@@ -16,7 +16,6 @@ import type { MediaMeta } from '@/sites/base/parser';
 import { getElementText } from '@/lib/util';
 import { IllustType } from './types';
 import { pixivApi } from '@/sites/pixiv/api';
-import { logger } from '@/lib/logger';
 import type {
   ValidatedArtworkGenerator,
   YieldArtwork

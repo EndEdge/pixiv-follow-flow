@@ -103,7 +103,7 @@
           </i>
         </button>
       {/snippet}
-      <h3 class="h3">{optionList[slected].name()}</h3>
+      <h3 class="text-xl font-semibold">{optionList[slected].name()}</h3>
     </AppBar>
 
     <div

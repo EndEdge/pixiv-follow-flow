@@ -4,6 +4,8 @@ import { clientSetting } from './lib/store/clientSetting.svelte';
 import { migrateSettings } from './extension-migrate';
 import { watchOutputHistory, type CardHistory } from './sites/pixiv/flowHistory';
 import type { IllustType } from './sites/pixiv/types';
+import JSZip from 'jszip';
+import { GM_xmlhttpRequest } from './extension-gm';
 
 const host = globalThis as any;
 const namespace = host.PFF ??= {};
@@ -35,6 +37,41 @@ window.addEventListener('popstate', updateRoute);
 
 namespace.upstream = {
   ready,
+  async animationFrames(url: string, frames: {file: string; delay: number}[], mime: string, signal: AbortSignal) {
+    signal.throwIfAborted();
+    const blob = await new Promise<Blob>((resolve, reject) => {
+      let transfer: ReturnType<typeof GM_xmlhttpRequest> | undefined;
+      const finish = (error?: Error, value?: Blob) => {
+        signal.removeEventListener('abort', cancel);
+        if (error) reject(error); else resolve(value!);
+      };
+      const cancel = () => {
+        transfer?.abort();
+        finish(signal.reason);
+      };
+      signal.addEventListener('abort', cancel, {once:true});
+      transfer = GM_xmlhttpRequest({url, responseType:'blob', timeout:30000,
+        onload(response) {
+          if (response.status < 200 || response.status >= 300) finish(new Error('HTTP ' + response.status));
+          else finish(undefined, response.response);
+        },
+        onerror(error) {
+          const reason = new Error(error.error); reason.name = error.name; finish(reason);
+        },
+        ontimeout() { finish(new Error(host.PFFI18n.t('animationFailed'))); }
+      });
+    });
+    signal.throwIfAborted();
+    const zip = await JSZip.loadAsync(blob);
+    signal.throwIfAborted();
+    return await Promise.all(frames.map(async frame => {
+      const file = zip.file(frame.file);
+      if (!file || file.dir) throw new Error(host.PFFI18n.t('animationFramesMissing'));
+      const data = await file.async('uint8array');
+      signal.throwIfAborted();
+      return {blob:new Blob([data], {type:mime}), delay:frame.delay};
+    }));
+  },
   watchHistory(id: string, type: IllustType, count: number, callback: (state: CardHistory) => void) {
     let disposed = false;
     let stop: (() => void) | undefined;

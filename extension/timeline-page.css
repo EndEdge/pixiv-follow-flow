@@ -3,10 +3,10 @@ html[data-pff-page] {
   --pff-toolbar-inset: clamp(8px, 2vw, 16px);
   --pff-toolbar-label-inset: 12px;
   --pff-page-surface: #fff;
-  --pff-page-rule: #dbe4e7;
-  --pff-page-ink: #172531;
-  --pff-page-muted: #5b6a73;
-  --pff-page-accent: #116756;
+  --pff-page-rule: #cfd9de;
+  --pff-page-ink: #0f1419;
+  --pff-page-muted: #536471;
+  --pff-page-accent: #0096fa;
 }
 @media (prefers-color-scheme: dark) {
   html[data-pff-page] {
@@ -14,7 +14,7 @@ html[data-pff-page] {
     --pff-page-rule: #2f3336;
     --pff-page-ink: #e7e9ea;
     --pff-page-muted: #90959a;
-    --pff-page-accent: #1d9bf0;
+    --pff-page-accent: #0096fa;
   }
 }
 html[data-pff-page]:is([data-theme="dark"], [data-color-theme="dark"], :has(:is([data-theme="dark"], [data-color-theme="dark"]) .pff-timeline)) {
@@ -22,14 +22,14 @@ html[data-pff-page]:is([data-theme="dark"], [data-color-theme="dark"], :has(:is(
   --pff-page-rule: #2f3336;
   --pff-page-ink: #e7e9ea;
   --pff-page-muted: #90959a;
-  --pff-page-accent: #1d9bf0;
+  --pff-page-accent: #0096fa;
 }
 html[data-pff-page]:is([data-theme="light"], [data-color-theme="light"], :has(:is([data-theme="light"], [data-color-theme="light"]) .pff-timeline)) {
   --pff-page-surface: #fff;
-  --pff-page-rule: #dbe4e7;
-  --pff-page-ink: #172531;
-  --pff-page-muted: #5b6a73;
-  --pff-page-accent: #116756;
+  --pff-page-rule: #cfd9de;
+  --pff-page-ink: #0f1419;
+  --pff-page-muted: #536471;
+  --pff-page-accent: #0096fa;
 }
 html[data-pff-page], html[data-pff-page] body,
 html[data-pff-page] body :is(div, main, section, [role="main"]):has(.pff-timeline) {

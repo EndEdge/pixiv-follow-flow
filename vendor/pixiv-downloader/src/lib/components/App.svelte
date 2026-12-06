@@ -58,7 +58,7 @@
     setting: { ref: Config }
   };
 
-  let batchPanel: ReturnType<typeof Downloader> | undefined;
+  let batchPanel = $state<ReturnType<typeof Downloader>>();
   export function showBatch() {
     batchPanel?.togglePanel();
   }

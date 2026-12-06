@@ -38,7 +38,8 @@ async function encodeAPNG(
     ctx.clearRect(0, 0, width, height);
     ctx.drawImage(frame, 0, 0);
     frame.close();
-    buffers.push(ctx.getImageData(0, 0, width, height).data.buffer);
+    const pixels = ctx.getImageData(0, 0, width, height).data;
+    buffers.push(pixels.buffer instanceof ArrayBuffer ? pixels.buffer : new Uint8Array(pixels).buffer);
   }
 
   //@ts-expect-error UPNG

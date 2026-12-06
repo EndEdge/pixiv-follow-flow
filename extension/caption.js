@@ -117,12 +117,12 @@
     show(full, count);
   }
 
-  function mount(work, signal, setStats) {
+  function mount(work, signal, setStats, readCaption = () => app.api.caption(work.id, signal)) {
     const root = document.createElement('div');
     root.className = 'pff-caption';
     const heading = document.createElement('h3');
     heading.className = 'pff-title';
-    const titleLink = artworkLink('/artworks/' + work.id, work.title || t('viewArtwork'));
+    const titleLink = artworkLink(work.kind === 'novel' ? app.routes.href('/novels/' + work.id) : '/artworks/' + work.id, work.title || t('viewArtwork'));
     heading.append(titleLink);
     const body = document.createElement('div');
     body.className = 'pff-caption-body';
@@ -211,7 +211,7 @@
       translation.setAttribute('aria-pressed', String(translated));
       expand.hidden = true;
       tags.replaceChildren(...(data.tags || []).filter(t => t?.name).map(tag => {
-        const link = artworkLink('/tags/' + encodeURIComponent(tag.name) + '/artworks', '#' + tag.name);
+        const link = artworkLink('/tags/' + encodeURIComponent(tag.name) + (work.kind === 'novel' ? '/novels' : '/artworks'), '#' + tag.name);
         if (tag.translation && tag.translation !== tag.name) {
           const meaning = document.createElement('span');
           meaning.className = 'pff-tag-meaning';
@@ -228,7 +228,7 @@
       retry.hidden = true;
       retryHint.textContent = '';
       try {
-        const content = await app.api.caption(work.id, signal);
+        const content = await readCaption();
         if (signal.aborted) return;
         data = content;
         setStats(content.stats);
@@ -245,5 +245,5 @@
     }
     return {element: root, load, measure};
   }
-  app.caption = {mount, addPlainText};
+  app.caption = {mount, addPlainText, richText};
 })();

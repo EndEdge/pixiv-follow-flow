@@ -194,6 +194,6 @@ chrome.runtime.onMessage.addListener((msg,sender,respond)=>{
     if (task) {task.cancelled=true;if(task.id!==null)chrome.downloads.cancel(task.id).catch(()=>{});}
   }
 });
-chrome.action.onClicked.addListener(tab=>{
-  if(tab.id!=null)chrome.tabs.sendMessage(tab.id,{type:'pffOpenSettings'}).catch(()=>{});
+chrome.action.onClicked.addListener(() => {
+  chrome.tabs.create({url:'https://www.pixiv.net'+PFF.routes.base+'?pff-flow=1'});
 });

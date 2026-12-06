@@ -10,3 +10,6 @@ node_modules/
 *.har
 .env
 .env.*
+
+outputs/
+tests/*-preview.png

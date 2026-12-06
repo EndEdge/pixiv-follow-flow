@@ -1,4 +1,5 @@
 import { ConvertFormat } from '../converter/adapter';
+import { readStoredObject } from '../util';
 import type { FilenameConflictAction } from '../downloader/fileSaveAdapters/fileSystemAccess';
 
 const enum PixivTagLocale {
@@ -43,8 +44,5 @@ interface ConfigData {
   'pdl-btn-top': number;
 }
 
-const configStr = localStorage.getItem('pdlSetting');
-
-if (configStr) localStorage.removeItem('pdlSetting');
-
-export const legacyConfig: Partial<ConfigData> = configStr ? JSON.parse(configStr) : {};
+export const legacyConfig = readStoredObject<ConfigData>('pdlSetting');
+localStorage.removeItem('pdlSetting');

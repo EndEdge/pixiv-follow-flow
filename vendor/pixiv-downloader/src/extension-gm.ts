@@ -13,8 +13,17 @@ declare const PFFMediaWire: {
 declare const chrome: {
   runtime:{connect(details:{name:string}):{disconnect():void};getManifest():{version:string}};
 };
+declare const PFFContext: {
+  check():void;
+  normalizeError(error:unknown):unknown;
+};
 export const unsafeWindow = window;
-export const GM_info = {scriptHandler:'Chrome extension',version:chrome.runtime.getManifest().version,downloadMode:'browser'};
+function runtimeVersion() {
+  PFFContext.check();
+  try {return chrome.runtime.getManifest().version;}
+  catch (error) {throw PFFContext.normalizeError(error);}
+}
+export const GM_info = {scriptHandler:'Chrome extension',version:runtimeVersion(),downloadMode:'browser'};
 // The extension toolbar and the feed's settings button invoke the same upstream modal.
 export function GM_registerMenuCommand(_name:string,_handler:()=>void,_shortcut?:string) {}
 
@@ -28,15 +37,19 @@ function start(callbacks:Callbacks, timeout:number|undefined,
   work:(io:Wire,structured:boolean,receiver:Receiver)=>Promise<unknown>) {
   let stopped = false;
   const receiver = PFFMediaWire.receiver();
-  const port = chrome.runtime.connect({name:'pff-feed-transport'});
+  PFFContext.check();
+  let port:ReturnType<typeof chrome.runtime.connect>;
+  try {port = chrome.runtime.connect({name:'pff-feed-transport'});}
+  catch (error) {throw PFFContext.normalizeError(error);}
   let timer:ReturnType<typeof setTimeout>|undefined;
   function finish(action:()=>void) {
     if (stopped) return;
     stopped = true;
     clearTimeout(timer);
-    try {action();} finally {port.disconnect();}
+    try {action();} finally {try {port.disconnect();} catch { /* Already disconnected by extension reload. */ }}
   }
   function fail(reason:unknown) {
+    reason = PFFContext.normalizeError(reason);
     finish(()=>callbacks.onerror?.({
       status:0,
       error:reason instanceof Error ? reason.message : String(reason),

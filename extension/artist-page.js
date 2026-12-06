@@ -2,7 +2,7 @@
   'use strict';
   const {t} = globalThis.PFFI18n;
   const app = globalThis.PFF ||= {};
-  const tabs = {all:t('allWorks'), illustrations:t('illustrations'), manga:t('manga')};
+  const tabs = {all:t('illustrationsAndManga'), illustrations:t('illustrations'), manga:t('manga'), novels:t('rankType_novel')};
   const batchSize = 18;
 
   function el(tag, className, text) {
@@ -72,16 +72,13 @@
     const summary = el('div', 'pff-artist-summary');
     summary.append(native);
     identity.append(summary);
-    const filters = el('nav', 'pff-artist-tabs');
+    const filters = el('nav', 'pff-artist-tabs pff-ranking-tabs');
     filters.setAttribute('aria-label', t('artistWorkTypes'));
     for (const [key, label] of Object.entries(tabs)) {
       const a = link('', app.routes.artistFlowHref(key === 'all' ? home : home + '/' + key), label);
       if (tab === key) a.setAttribute('aria-current', 'page');
       filters.append(a);
     }
-    const originalPage = native.cloneNode(true);
-    originalPage.className = 'pff-artist-original';
-    filters.append(originalPage);
     const stream = el('div', 'pff-artist-stream pff-stream');
     const footer = el('div', 'pff-artist-list-footer');
     const listStatus = status('pff-artist-list-status');
@@ -133,6 +130,11 @@
         if (!profile.own) {
           app.authorPreview.recordRelationship(id, profile.followed, checked);
           heading.append(app.authorPreview.followControl(id, signal, {followed:profile.followed}));
+          native.classList.add('pff-artist-open-original');
+          native.title = t('originalPixivPage');
+          native.setAttribute('aria-label', t('originalPixivPage'));
+          native.replaceChildren(app.actions.icon('external'));
+          heading.append(native);
         } else {
           native.textContent = profile.own ? t('manageOriginalProfile') : t('originalPixivPage');
           heading.append(native);
@@ -183,7 +185,9 @@
           index = catalog[tab];
         }
         const ids = index.slice(offset, offset + batchSize);
-        const works = ids.length ? await app.api.artistWorks(id, ids, signal, offset === 0, profile) : [];
+        const works = !ids.length ? [] : tab === 'novels'
+          ? await app.api.artistNovels(id, ids, signal, profile)
+          : await app.api.artistWorks(id, ids, signal, offset === 0, profile);
         if (signal.aborted) return;
         const rows = document.createDocumentFragment();
         for (const work of works) rows.append(makeCard(work, signal));

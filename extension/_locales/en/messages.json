@@ -371,6 +371,9 @@
   "loadingOriginalImage": {
     "message": "Loading original image"
   },
+  "loadingAnimation": {
+    "message": "Loading animation"
+  },
   "originalImageMissing": {
     "message": "The original image URL is unavailable"
   },
@@ -418,6 +421,12 @@
   },
   "startPage": {
     "message": "Start page"
+  },
+  "extensionReloadRequired": { "message": "The extension was reloaded. Refresh this page to continue." },
+  "reloadPage": { "message": "Refresh page" },
+  "pagePickerPage": {
+    "message": "Page $value$",
+    "placeholders": { "value": { "content": "$1" } }
   },
   "jumpToPage": {
     "message": "Go"
@@ -911,15 +920,211 @@
     "message": "Pixiv Following Feed"
   },
   "appDescription": {
-    "message": "Browse your Pixiv following feed and artist profiles, read manga horizontally, and bookmark or download original images."
+    "message": "Browse Pixiv following feeds and rankings in one app, read novels, and download original artwork with configurable naming."
   },
   "actionTitle": {
-    "message": "Pixiv Following Feed · Download settings"
+    "message": "Open Pixiv Following Feed"
   },
   "formatLocale": {
     "message": "en"
   },
   "mediaTransferTitle": {
     "message": "Pixiv media transfer"
+  },
+  "flowNavigation": {
+    "message": "Flow navigation"
+  },
+  "followingNavigation": {
+    "message": "Following"
+  },
+  "refreshFeed": {
+    "message": "Refresh feed"
+  },
+  "followingAll": {
+    "message": "All"
+  },
+  "backToTop": {
+    "message": "Back to top"
+  },
+  "feedPage": {
+    "message": "Page $value$",
+    "placeholders": { "value": { "content": "$1" } }
+  },
+  "illustrationsAndManga": {
+    "message": "Illustrations / Manga"
+  },
+  "rankingNavigation": {
+    "message": "Rankings"
+  },
+  "myProfile": {
+    "message": "Profile"
+  },
+  "settingsNavigation": {
+    "message": "Settings"
+  },
+  "rankingContent": {
+    "message": "Work type"
+  },
+  "rankingMode": {
+    "message": "Ranking type"
+  },
+  "rankingAge": {
+    "message": "Age rating"
+  },
+  "allAges": {
+    "message": "All ages"
+  },
+  "rankingCalendar": {
+    "message": "Calendar"
+  },
+  "rankingDate": {
+    "message": "Ranking date"
+  },
+  "latestRanking": {
+    "message": "Latest"
+  },
+  "previousDay": {
+    "message": "Previous day"
+  },
+  "nextDay": {
+    "message": "Next day"
+  },
+  "startupPage": {
+    "message": "Start page"
+  },
+  "lastList": {
+    "message": "Last visited list"
+  },
+  "apply": {
+    "message": "Apply"
+  },
+  "novel": {
+    "message": "Novel"
+  },
+  "novelLanguage": {
+    "message": "Work language"
+  },
+  "allLanguages": {
+    "message": "All languages"
+  },
+  "otherLanguages": {
+    "message": "Other languages"
+  },
+  "novelCharacters": {
+    "message": "$value$ characters",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "novelJump": {
+    "message": "Go to page $value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "loadIllustration": {
+    "message": "Load illustration"
+  },
+  "rankingFormatChanged": {
+    "message": "The ranking response format has changed."
+  },
+  "rankingDateChanged": {
+    "message": "The ranking date changed. Refresh this list to continue."
+  },
+  "rankingDateMissing": {
+    "message": "The ranking did not provide its date. Retry to avoid mixing days."
+  },
+  "rankingDebut": {
+    "message": "New entry"
+  },
+  "rankingDebutDescription": {
+    "message": "Not ranked in the previous ranking."
+  },
+  "rankingUnchanged": {
+    "message": "Unchanged"
+  },
+  "previousRank": {
+    "message": "Previously #$value$",
+    "placeholders": {
+      "value": {
+        "content": "$1"
+      }
+    }
+  },
+  "emptyRanking": {
+    "message": "No works are available for these filters or this date."
+  },
+  "batchListOnly": {
+    "message": "Open an illustration list before starting a batch download."
+  },
+  "currentFlowList": {
+    "message": "Current feed / ranking"
+  },
+  "rankType_all": {
+    "message": "All"
+  },
+  "rankType_illust": {
+    "message": "Illustrations"
+  },
+  "rankType_ugoira": {
+    "message": "Ugoira"
+  },
+  "rankType_manga": {
+    "message": "Manga"
+  },
+  "rankType_novel": {
+    "message": "Novels"
+  },
+  "rankMode_daily": {
+    "message": "Daily"
+  },
+  "rankMode_weekly": {
+    "message": "Weekly"
+  },
+  "rankMode_monthly": {
+    "message": "Monthly"
+  },
+  "rankMode_rookie": {
+    "message": "Rookie"
+  },
+  "rankMode_original": {
+    "message": "Original"
+  },
+  "rankMode_daily_ai": {
+    "message": "AI-generated"
+  },
+  "rankMode_male": {
+    "message": "Popular among men"
+  },
+  "rankMode_female": {
+    "message": "Popular among women"
+  },
+  "rankMode_daily_r18": {
+    "message": "Daily"
+  },
+  "rankMode_weekly_r18": {
+    "message": "Weekly"
+  },
+  "rankMode_daily_r18_ai": {
+    "message": "AI-generated"
+  },
+  "rankMode_weekly_r18_ai": {
+    "message": "AI-generated weekly"
+  },
+  "rankMode_male_r18": {
+    "message": "Popular among men"
+  },
+  "rankMode_female_r18": {
+    "message": "Popular among women"
+  },
+  "rankMode_r18g": {
+    "message": "R-18G"
+  },
+  "closeDialog": {
+    "message": "Close"
   }
 }

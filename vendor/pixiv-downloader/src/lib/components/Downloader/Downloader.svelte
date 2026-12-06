@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { fade, fly, slide } from 'svelte/transition';
+  import { fly, slide } from 'svelte/transition';
   import {
     Accordion,
     AccordionItem,
@@ -101,8 +101,7 @@
   initFilterStore();
 
   // dom binding
-  let startDownloadEl: HTMLDivElement;
-  let stopDownloadEl: HTMLDivElement;
+  let panel = $state<HTMLDivElement>();
 
   let fileHandleNotFoundTasks = $state<FileHandleNotFoundEventDetail[]>([]);
 
@@ -110,6 +109,28 @@
   let menuTabSet: number = $state(0);
 
   let showMenu = $state(false);
+  $effect(() => {
+    const surface = panel;
+    if (!showMenu || !surface) return;
+    const origin = document.activeElement as HTMLElement | null;
+    surface.querySelector<HTMLButtonElement>('button')?.focus({preventScroll:true});
+    const outside = (event: PointerEvent) => {
+      if (!event.composedPath().includes(surface)) showMenu = false;
+    };
+    const keyboard = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') { event.stopPropagation(); showMenu = false; }
+    };
+    document.addEventListener('pointerdown', outside, true);
+    surface.addEventListener('keydown', keyboard);
+    return () => {
+      document.removeEventListener('pointerdown', outside, true);
+      surface.removeEventListener('keydown', keyboard);
+      const shadow = surface.getRootNode() as ShadowRoot;
+      if (origin?.isConnected && (surface.contains(shadow.activeElement) || document.activeElement === document.body)) {
+        origin.focus({preventScroll:true});
+      }
+    };
+  });
 
   const batchDownloadEntries:
     | [string, PageOption<MediaMeta<string | string[]>>['string']][]
@@ -155,7 +176,7 @@
 
   const downloadResult = $derived(
     !downloading.current && artworkCount.current
-      ? `Completed: ${successd.current.length}. Failed: ${failed.current.length}. Excluded: ${excluded.current.length}.`
+      ? t('flow.batchResult', {completed:successd.current.length, failed:failed.current.length, excluded:excluded.current.length})
       : ''
   );
 
@@ -223,15 +244,17 @@
 
 {#if showMenu && showDownloader}
   <div
+    bind:this={panel}
+    tabindex="-1"
     transition:fly={{ x: 50, opacity: 0 }}
     data-theme="skeleton"
     role="dialog" aria-label={t('flow.batchDownload')}
-    style="max-height: calc(100dvh - 7rem); max-width: calc(100vw - 2rem); overflow: auto"
-    class="card px-4 pb-4 fixed right-4 top-20 w-[600px] *:text-sm shadow-xl bg-scroll"
+    style="max-height: calc(100dvh - 32px); max-width: calc(100vw - 32px); overflow: auto"
+    class="pff-download-panel card px-4 pb-4 fixed right-4 top-20 w-[600px] *:text-sm shadow-xl bg-scroll"
   >
     <div class="flex justify-end pt-2"><button class="btn btn-sm" onclick={() => togglePanel(false)} aria-label={t('flow.closeBatchDownload')}>{t('flow.close')}</button></div>
     {#if !downloading.current}
-      <div transition:slide class="downloader-filter">
+      <div class="downloader-filter">
         <TabGroup regionList="text-surface-700-200-token" class="text-sm">
           <Tab bind:group={menuTabSet} name="category" value={0}
             >{t('downloader.category.tab_name')}</Tab
@@ -383,12 +406,6 @@
     <div class="flex flex-col relative mt-4 gap-4">
       {#if !downloading.current}
         <div
-          bind:this={startDownloadEl}
-          transition:fade={{ duration: 250 }}
-          onintrostart={() =>
-            // required when the transition reverses
-            startDownloadEl.classList.remove('absolute')}
-          onoutrostart={() => startDownloadEl.classList.add('absolute')}
           class="flex justify-end flex-grow w-full gap-4"
         >
           <div
@@ -440,11 +457,7 @@
         </div>
       {:else}
         <div
-          bind:this={stopDownloadEl}
-          transition:fade={{ duration: 250 }}
           class="flex flex-grow w-full gap-6 items-center"
-          onintrostart={() => stopDownloadEl.classList.remove('absolute')}
-          onoutrostart={() => stopDownloadEl.classList.add('absolute')}
         >
           <div class="flex flex-grow flex-col justify-between h-full overflow-hidden">
             <ProgressBar
@@ -553,3 +566,8 @@
     {/if}
   </div>
 {/if}
+
+<style>
+  .pff-download-panel { left:50%; right:auto; top:16px; translate:-50% 0; background:#fff; color:#0f1419; border:1px solid #cfd9de; border-radius:16px; }
+  :global(.dark) .pff-download-panel { background:#000; color:#e7e9ea; border-color:#2f3336; }
+</style>

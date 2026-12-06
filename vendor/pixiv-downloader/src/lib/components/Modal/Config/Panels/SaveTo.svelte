@@ -154,10 +154,14 @@
       {/if}
 
       <li>
-        <p class="flex-auto">{t('setting.save_to.options.use_fsa')}</p>
+        <div class="flex-auto">
+          <p>{t('setting.save_to.options.use_fsa')}</p>
+          <p class={descriptionText}>{t('setting.save_to.options.use_fsa_description')}</p>
+        </div>
         <SlideToggle
           size="sm"
           name="fsa-enable"
+          label={t('setting.save_to.options.use_fsa')}
           disabled={!env.isFileSystemAccessAvaliable()}
           bind:checked={downloadSetting.useFileSystemAccessApi}
         ></SlideToggle>

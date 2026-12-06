@@ -4,6 +4,21 @@
 @tailwind variants;
 
 @layer components {
+  /* Match the specificity of Skeleton's generated :host theme rule. */
+  :host [data-theme='skeleton'] {
+    --color-primary-50: 230 245 255;
+    --color-primary-100: 204 234 255;
+    --color-primary-200: 153 213 255;
+    --color-primary-300: 102 192 255;
+    --color-primary-400: 51 171 255;
+    --color-primary-500: 0 150 250;
+    --color-primary-600: 0 144 240;
+    --color-primary-700: 0 126 210;
+    --color-primary-800: 0 90 150;
+    --color-primary-900: 0 60 100;
+    --on-primary: 255 255 255;
+  }
+
   .modal
     *:focus:not([tabindex='-1']):not(.input):not(.textarea):not(.select):not(.input-group):not(
       .input-group input

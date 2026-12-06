@@ -11,7 +11,7 @@ export function gmDownloadDataUrl(blob: Blob, path: string, signal?: AbortSignal
         url: dataUrl,
         name: path,
 
-        onerror: (error) => {
+        onerror: () => {
           // GM_download.abort()执行时会触发onerror
           if (signal?.aborted) {
             resolve();

@@ -14,14 +14,16 @@
 .pff-app-install button {
   min-height: 44px;
   padding: 8px 20px;
-  border: 1px solid #7ed0bb;
+  border: 1px solid #0096fa;
   border-radius: 24px;
-  background: #155e67;
+  background: #0096fa;
   color: #fff;
   cursor: pointer;
   font: inherit;
 }
-.pff-app-install button:focus-visible { outline: 3px solid #7ed0bb; outline-offset: 2px; }
+.pff-app-install button:hover { background: #0090f0; }
+.pff-app-install button:active { background: #007ed2; }
+.pff-app-install button:focus-visible { outline: 3px solid #0096fa; outline-offset: 2px; }
 .pff-app-install button[aria-busy="true"] { cursor: progress; }
 .pff-app-install span:empty { display: none; }
-.pff-app-install span:not(:empty) { padding: 5px 12px; border-radius: 8px; color: #fff; background: #19292b; }
+.pff-app-install span:not(:empty) { padding: 5px 12px; border-radius: 8px; color: #fff; background: #15202b; }

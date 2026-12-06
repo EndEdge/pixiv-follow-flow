@@ -1,4 +1,5 @@
 import { createPersistedStore } from './storage.svelte';
+import { readStoredObject } from '../util';
 
 export type BatchDownloaderState = {
   selectedFilters: string[] | null;
@@ -10,9 +11,8 @@ export type BatchDownloaderState = {
   retryFailed: boolean;
 };
 
-const storeStr = localStorage.getItem('pdl-downloader_option');
-if (storeStr) localStorage.removeItem('pdl-downloader_option');
-const legacyStore: Partial<BatchDownloaderState> = storeStr ? JSON.parse(storeStr) : {};
+const legacyStore = readStoredObject<BatchDownloaderState>('pdl-downloader_option');
+localStorage.removeItem('pdl-downloader_option');
 
 export const batchDownloaderStore = createPersistedStore<BatchDownloaderState>(
   'pdl-batch-downloader',

@@ -15,6 +15,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "check": "svelte-check --tsconfig ./tsconfig.json",
+    "check:extension": "svelte-check --tsconfig ./tsconfig.extension.json",
     "buildCss": "npx tailwindcss -i ./src/lib/components/app.tailwind.css -o ./src/lib/components/app.output.css --postcss",
     "test": "vitest"
   },

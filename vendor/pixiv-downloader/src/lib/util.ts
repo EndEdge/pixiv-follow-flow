@@ -4,6 +4,14 @@ export function sleep(delay: number): Promise<void> {
   });
 }
 
+export function readStoredObject<T extends object>(key: string): Partial<T> {
+  try {
+    const value = JSON.parse(localStorage.getItem(key) || '{}');
+    if (isPlainObject(value)) return value as Partial<T>;
+  } catch { /* Invalid old settings must not prevent the extension from starting. */ }
+  return {};
+}
+
 export function replaceInvalidChar(str: string): string {
   if (typeof str !== 'string') throw new TypeError('expect string but got ' + typeof str);
   if (!str) return '';

@@ -101,7 +101,7 @@ export class TagListButton extends HTMLElement {
     return ['disabled'];
   }
 
-  attributeChangedCallback(name: 'disabled', oldValue: string | null, newValue: string | null) {
+  attributeChangedCallback(_name: 'disabled', _oldValue: string | null, newValue: string | null) {
     if (typeof newValue === 'string') {
       this.btn?.setAttribute('disabled', '');
     } else {

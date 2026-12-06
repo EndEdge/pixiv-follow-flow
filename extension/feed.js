@@ -3,11 +3,6 @@
   const {t, locale} = globalThis.PFFI18n;
 
   const PFF = window.PFF;
-  const viewPreference = 'pffFeedMode';
-  const routePattern = PFF.routes.feedPath;
-  const standalone = matchMedia('(display-mode: standalone)');
-  let active;
-  let scheduled = false;
 
   function el(tag, className, text) {
     const node = document.createElement(tag);
@@ -23,65 +18,6 @@
     return node;
   }
 
-  function route() {
-    const url = new URL(location.href);
-    const key = url.pathname + url.search;
-    const artist = PFF.routes.artist(url);
-    if (artist) return artist.flow ? {...artist, key} : null;
-    if (!PFF.routes.feed(url)) return null;
-    const match = routePattern.exec(url.pathname);
-    const page = Number(url.searchParams.get('p'));
-    return {
-      key,
-      page: Number.isSafeInteger(page) && page > 0 ? page : 1,
-      mode: match[1] || url.searchParams.get('mode') === 'r18' ? 'r18' : 'all'
-    };
-  }
-
-  // Match artwork IDs before replacing a list. Pixiv also renders artwork links in
-  // unrelated recommendations and navigation; a page-wide wrapper is unsafe.
-  function findGrid(ids) {
-    const scope = document.querySelector('main, [role="main"]') || document.body;
-    const candidates = new Map();
-    let loneCard;
-    for (const link of scope.querySelectorAll('a[href*="/artworks/"]')) {
-      if (link.closest('.pff-shell, header, nav, aside, footer, dialog')) continue;
-      const id = /\/artworks\/(\d+)(?:\/|$)/.exec(link.pathname)?.[1];
-      if (!id || (ids && !ids.has(id))) continue;
-      if (ids?.size === 1) loneCard ??= link.closest('figure, li, [role="listitem"], [data-ga4-label="thumbnail"]');
-      let child = link;
-      for (let depth = 0; depth < 12; depth++) {
-        const parent = child.parentElement;
-        if (!parent || parent === scope || /^(BODY|MAIN)$/.test(parent.tagName)) break;
-        let branches = candidates.get(parent);
-        if (!branches) candidates.set(parent, branches = new Map());
-        let artworks = branches.get(child);
-        if (!artworks) branches.set(child, artworks = new Set());
-        artworks.add(id);
-        child = parent;
-      }
-    }
-    let best = null;
-    let bestScore = 0;
-    for (const [node, branches] of candidates) {
-      const semanticList = node.matches('ul, ol, [role="list"]');
-      if (branches.size < 2 && !semanticList) continue;
-      const unique = new Set();
-      for (const idsInBranch of branches.values()) {
-        for (const id of idsInBranch) unique.add(id);
-      }
-      if (!semanticList && unique.size < 2) continue;
-      // Some layouts wrap each row separately. Only accept a larger wrapper
-      // when every direct child is a matching artwork row.
-      const grouped = Array.from(branches.values()).some(group => group.size > 1);
-      if (grouped && (branches.size === 1 || branches.size !== node.children.length)) continue;
-      if (node.querySelector('h1, h2, nav, header, main, form, [role="navigation"]')) continue;
-      const score = unique.size + (semanticList ? 0.5 : 0);
-      if (score > bestScore) { best = node; bestScore = score; }
-    }
-    return best || loneCard;
-  }
-
   function artworkLink(work) {
     return '/artworks/' + encodeURIComponent(work.id);
   }
@@ -92,8 +28,8 @@
     let drag;
     let dragged = false;
     const atOriginal = () => dialog.classList.contains('pff-original');
-    const pixelWidth = () => image.naturalWidth || page.width;
-    const pixelHeight = () => image.naturalHeight || page.height;
+    const pixelWidth = () => image.naturalWidth || (image.localName === 'canvas' && image.width) || page.width;
+    const pixelHeight = () => image.naturalHeight || (image.localName === 'canvas' && image.height) || page.height;
 
     function updateControl() {
       if (!dialog.open) return;
@@ -112,6 +48,10 @@
       } else {
         if (document.activeElement === image) dialog.focus({preventScroll:true});
         for (const name of ['tabindex', 'role', 'aria-pressed', 'aria-label', 'title']) image.removeAttribute(name);
+        if (image.localName === 'canvas') {
+          image.setAttribute('role', 'img');
+          image.setAttribute('aria-label', label);
+        }
       }
     }
 
@@ -138,7 +78,7 @@
       if (!dragged) toggle(event.detail ? event.clientX : undefined, event.detail ? event.clientY : undefined);
       dragged = false;
     }, options);
-    dialog.addEventListener('keydown', event => {
+    image.addEventListener('keydown', event => {
       if (!event.repeat && (event.key === 'Enter' || event.key === ' ')) {
         event.preventDefault();
         toggle();
@@ -175,15 +115,26 @@
   }
 
   function openReader(pages, start, work, anchor, signal) {
+    const animated = Number(work.type) === 2;
     const dialog = el('dialog', 'pff-viewer');
     dialog.setAttribute('aria-label', work.title || t('artworkPreview'));
-    const retry = button(t('retryOriginalImage'), 'pff-preview-retry', () => show(index));
+    const retry = button(t(animated ? 'retryAnimation' : 'retryOriginalImage'), 'pff-preview-retry', () => show(index));
+    const previous = button('', 'pff-preview-nav pff-preview-previous', () => show(index - 1));
+    const next = button('', 'pff-preview-nav pff-preview-next', () => show(index + 1));
+    for (const [control, symbol, label] of [[previous, 'previous', t('previousImage')], [next, 'next', t('nextImage')]]) {
+      control.append(PFF.actions.icon(symbol));
+      control.title = label;
+      control.setAttribute('aria-label', label);
+    }
     let photo;
     let zoom;
+    let playback;
     let index = start;
     async function show(i) {
       if (i < 0 || i >= pages.length) return;
+      const focused = document.activeElement;
       zoom?.dispose();
+      playback?.abort();
       index = i;
       retry.hidden = true;
       dialog.setAttribute('aria-busy', 'true');
@@ -194,19 +145,29 @@
       frame.style.setProperty('--pff-page-ratio', String(page.width / page.height));
       const progress = el('div', 'pff-preview-progress');
       progress.setAttribute('role', 'progressbar');
-      progress.setAttribute('aria-label', t('loadingOriginalImage'));
-      const image = el('img', 'pff-zoomphoto');
-      image.referrerPolicy = 'origin';
-      image.fetchPriority = 'high';
-      image.alt = '';
-      frame.append(image, progress);
+      progress.setAttribute('aria-label', t(animated ? 'loadingAnimation' : 'loadingOriginalImage'));
+      const image = el(animated ? 'canvas' : 'img', 'pff-zoomphoto');
+      if (animated) {
+        image.width = page.width;
+        image.height = page.height;
+        image.textContent = label;
+      } else {
+        image.referrerPolicy = 'origin';
+        image.fetchPriority = 'high';
+        image.alt = '';
+      }
+      previous.hidden = i === 0;
+      next.hidden = i === pages.length - 1;
+      frame.append(image, progress, previous, next);
       const previousPhoto = photo;
       photo = image;
       previousPhoto?.removeAttribute('src');
       dialog.replaceChildren(frame, retry);
       // A mouse click may have focused the previous image. Keep arrow keys
       // routed to the dialog when that focused element is replaced.
-      dialog.focus({preventScroll:true});
+      if (focused === previous && !previous.hidden) previous.focus({preventScroll:true});
+      else if (focused === next && !next.hidden) next.focus({preventScroll:true});
+      else dialog.focus({preventScroll:true});
       zoom = enablePreviewZoom(dialog, image, page, label);
       function failed() {
         if (image !== photo || !dialog.open) return;
@@ -219,19 +180,27 @@
         retry.hidden = false;
         if (hadFocus) retry.focus({preventScroll:true});
       }
-      image.addEventListener('error', failed, {once:true});
-      image.addEventListener('load', () => {
+      function loaded() {
         if (image !== photo || !dialog.open) return;
         progress.hidden = true;
         frame.classList.remove('pff-awaiting-original');
-        image.alt = label;
+        if (!animated) image.alt = label;
+        else {
+          frame.style.setProperty('--pff-page-width', image.width + 'px');
+          frame.style.setProperty('--pff-page-ratio', String(image.width / image.height));
+        }
         dialog.setAttribute('aria-busy', 'false');
         zoom.refresh();
-      }, {once:true});
+      }
+      if (animated) {
+        playback = new AbortController();
+        PFF.threadAnimation.preview(image, work, playback.signal, {ready:loaded, failed});
+        return;
+      }
+      image.addEventListener('error', failed, {once:true});
+      image.addEventListener('load', loaded, {once:true});
       try {
-        const original = page.original || (work.type === 2
-          ? (await PFF.api.work(work.id, signal, work)).original
-          : (await PFF.api.pages(work.id, signal))[i]?.original);
+        const original = page.original || (await PFF.api.pages(work.id, signal))[i]?.original;
         if (image !== photo || !dialog.open) return;
         if (!original) throw Error(t('originalImageMissing'));
         image.src = original;
@@ -263,6 +232,7 @@
     signal.addEventListener('abort', close, {once:true});
     dialog.addEventListener('close', () => {
       signal.removeEventListener('abort', close);
+      playback?.abort();
       zoom?.dispose();
       photo?.removeAttribute('src');
       dialog.remove();
@@ -598,97 +568,8 @@
       cancelAnimationFrame(frame);
       controls.dispose();
     });
+    if (work.type === 2) PFF.threadAnimation.bind(card, work, view.signal);
     return card;
-  }
-
-  // Only use links to Pixiv's following sections to identify native filter rows.
-  // Keeping the native controls in place also keeps React events and account-specific filters.
-  const followingSection = /^\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?(?:(?:bookmark_new_illust(?:_r18)?|mypixiv_new_illust)\.php|novel\/(?:bookmark_new(?:_r18)?|mypixiv_new)\.php|following\/(?:watchlist\/(?:manga|novels)|collections))\/?$/i;
-  function nativeGlobalHeader(target, filterRows) {
-    const rows = [...filterRows];
-    const precedesFeed = node => node && !node.contains(target) &&
-      (node.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING) &&
-      !rows.some(row => node.contains(row));
-    const known = [...document.querySelectorAll('#js-mount-point-header, ._global-header, #root > header')]
-      .find(node => node.childElementCount && precedesFeed(node));
-    if (known) return known;
-
-    const logo = document.querySelector('[class~="group/logo"], [data-ga4-label="page_root"]:not([data-ga4-entity-id])');
-    const landmark = logo?.closest('header, [role="banner"]');
-    if (precedesFeed(landmark)) return landmark;
-
-    const search = '[role="search"], input:not([type="hidden"])';
-    for (let wrapper = logo?.parentElement; precedesFeed(wrapper); wrapper = wrapper.parentElement) {
-      if (wrapper.querySelector(search)) return wrapper;
-    }
-
-    return [...document.querySelectorAll('header, [role="banner"]')].find(header =>
-      precedesFeed(header) && !header.closest('main, [role="main"], .pff-shell') &&
-      header.querySelector('a[href="/"], a[href="https://www.pixiv.net/"], [role="search"], input[type="search"], input[name="word"]'));
-  }
-
-  function nativeFilterRows(target, mark, currentMode) {
-    const scope = target.closest('main, [role="main"]') || document.body;
-    const rows = new Set();
-    const groups = new Map();
-    function markControl(control) {
-      mark(control, 'data-pff-filter-link');
-      for (let parent = control; parent.childElementCount === 1;) {
-        const label = parent.firstElementChild;
-        if (!label.matches('span:not([aria-hidden="true"]), div') || label.querySelector('svg, button, a, input')) break;
-        mark(label, 'data-pff-filter-label');
-        parent = label;
-      }
-    }
-    const candidates = scope.querySelectorAll('[role="tablist"], a[href*="bookmark_new"], a[href*="mypixiv_new"], a[href*="/following/"]');
-    for (const item of candidates) {
-      if (item.closest('.pff-shell, aside, footer, dialog, [data-pff-obscured]')) continue;
-      if (item.closest('header') && !item.closest('main,[role="main"]')) continue;
-      if (!(item.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING)) continue;
-      let row = item;
-      if (item.matches('a')) {
-        if (item.origin !== location.origin || new URL(item.href).searchParams.has('p')) continue;
-        if (!followingSection.test(item.pathname)) continue;
-        row = item.parentElement;
-      }
-      if (!row || row.contains(target)) continue;
-      while (row.parentElement !== scope && !row.parentElement.contains(target) &&
-             !row.parentElement.querySelector('header, main, aside, article, form, figure, a[href*="/artworks/"]')) {
-        row = row.parentElement;
-      }
-      if (row.querySelectorAll('a[href],button,[role="tab"]').length < 2) continue;
-      rows.add(row);
-      if (!item.matches('a')) continue;
-      markControl(item);
-      let group = item.parentElement;
-      while (group !== row && group.querySelectorAll('a[href],button,[role="tab"]').length < 2) group = group.parentElement;
-      if (!groups.has(group)) groups.set(group, []);
-      groups.get(group).push(item);
-      for (let wrapper = group; wrapper !== row; wrapper = wrapper.parentElement) mark(wrapper, 'data-pff-filter-inner');
-    }
-    const current = new URL(location.href);
-    for (const [group, links] of groups) {
-      mark(group, 'data-pff-filter-group');
-      const primary = links.some(a => /\/following\/watchlist\/|\/mypixiv_new_illust\.php/i.test(a.pathname));
-      if (primary) mark(group, 'data-pff-filter-primary');
-      const official = group.querySelector('[aria-current]:not([aria-current="false"]), [aria-selected="true"], [aria-pressed="true"]');
-      if (official) {
-        const control = official.closest('a[href],button,[role="tab"]') || official.querySelector('a[href],button,[role="tab"]');
-        if (control && group.contains(control)) {
-          markControl(control);
-          mark(control, 'data-pff-filter-current');
-        }
-        continue;
-      }
-      const choices = links.map(a => ({a, url:new URL(a.href)}));
-      const isRestricted = url => /_r18\.php\/?$/i.test(url.pathname) || url.searchParams.get('mode') === 'r18';
-      const ratingFilter = choices.some(({url}) => isRestricted(url));
-      const selected = choices.filter(({url}) => routePattern.test(url.pathname) &&
-        (!ratingFilter || isRestricted(url) === (currentMode === 'r18')) &&
-        [...url.searchParams].every(([key, value]) => key === 'mode' || key === 'lang' || current.searchParams.get(key) === value));
-      if (selected.length === 1) mark(selected[0].a, 'data-pff-filter-current');
-    }
-    return rows;
   }
 
   // All three surfaces use the same artwork component, observers and download controls.
@@ -733,6 +614,9 @@
 
     async openPanel(name) {
       this.toolStatus.textContent = '';
+      PFF.authorPreview?.dismiss();
+      PFF.nativeFollow?.dismiss();
+      document.querySelector('.pff-app-dialog[open]')?.close();
       try {
         await PFF.upstream[name]();
         return {ok:true};
@@ -753,459 +637,5 @@
     }
   }
 
-  class FeedView extends TimelineView {
-    constructor(pageRoute, preference) {
-      super(pageRoute);
-      this.preference = preference;
-      this.page = pageRoute.page;
-      this.repeatedPage = false;
-      this.cardPositions = new WeakMap();
-      this.positionFrame = 0;
-      this.firstIds = null;
-      this.hiddenNative = new Set();
-      this.pageMarks = new Map();
-      this.columns = [];
-      this.columnObserver = new ResizeObserver(() => this.centerColumns());
-      this.shell.classList.add('pff-docked');
-      this.bar = el('div', 'pff-switch');
-      this.flow = button(t('feedLayout'), '', () => this.select('flow'));
-      this.grid = button(t('gridLayout'), '', event => {
-        if (this.showing) {
-          if (event.isTrusted) this.navigation.openNative(new URL(this.route.key, location.origin));
-        } else this.select('grid');
-      });
-      this.bar.setAttribute('role', 'group');
-      this.bar.setAttribute('aria-label', t('artworkLayout'));
-      this.tools = el('div', 'pff-toolbar');
-      const batch = button(t('batchDownload'), 'pff-tool', event => {
-        if (event.isTrusted) this.openPanel('openBatch');
-      });
-      batch.setAttribute('aria-haspopup', 'dialog');
-      const home = el('a', 'pff-tool pff-home-link', t('pixivHome'));
-      home.href = '/';
-      home.setAttribute('data-pff-native', '');
-      home.target = '_blank';
-      home.rel = 'noopener';
-      this.tools.append(this.toolStatus, this.bar, this.pagePicker(), home, batch, this.settingsButton());
-      this.notice = el('span', 'pff-notice');
-      this.notice.setAttribute('role', 'status');
-      this.bar.append(this.flow, this.grid);
-      this.stream = el('div', 'pff-stream');
-      this.footer = el('div', 'pff-end');
-      this.footer.setAttribute('role', 'status');
-      this.position = el('div', 'pff-feed-position');
-      this.position.hidden = true;
-      this.shell.append(this.tools, this.notice, this.stream, this.footer);
-      document.body.append(this.shell, this.position);
-      const updatePosition = () => this.schedulePosition();
-      window.addEventListener('scroll', updatePosition, {passive:true, signal:this.signal});
-      window.addEventListener('resize', updatePosition, {signal:this.signal});
-      this.widths.set(this.stream, updatePosition);
-      this.resize.observe(this.stream);
-      this.bottom = new IntersectionObserver(entries => {
-        if (entries.some(e => e.isIntersecting) && this.showing && !this.failed && !this.pausedForOverlap) this.load();
-      }, { rootMargin: '650px 0px' });
-      this.bottom.observe(this.footer);
-      this.setButtons();
-      this.syncDom();
-      if (this.preference === 'flow') this.load();
-    }
-
-    schedulePosition() {
-      if (this.positionFrame) return;
-      this.positionFrame = requestAnimationFrame(() => {
-        this.positionFrame = 0;
-        const cards = this.stream.children;
-        if (!this.showing || !cards.length || this.shell.classList.contains('pff-reading')) {
-          this.position.hidden = true;
-          return;
-        }
-        const viewport = document.scrollingElement;
-        const atEnd = this.ended && viewport.scrollTop > 0 && viewport.scrollTop + viewport.clientHeight >= viewport.scrollHeight - 1;
-        let first = 0, last = cards.length - 1;
-        if (atEnd) first = last;
-        // Find the first work still visible at the top of the window.
-        while (first < last) {
-          const middle = Math.floor((first + last) / 2);
-          if (cards[middle].getBoundingClientRect().bottom > 1) last = middle;
-          else first = middle + 1;
-        }
-        const {page, index, total} = this.cardPositions.get(cards[first]);
-        const label = t('feedPosition', page, index, total);
-        if (this.position.textContent !== label) this.position.textContent = label;
-        const left = Math.ceil(this.shell.getBoundingClientRect().right) + 12;
-        this.position.style.left = `${left}px`;
-        this.position.hidden = false;
-        this.position.hidden = left + this.position.offsetWidth + 8 > document.documentElement.clientWidth;
-      });
-    }
-
-    pagePicker() {
-      const form = el('form', 'pff-page-picker');
-      form.hidden = this.preference !== 'flow';
-      const label = el('label', '', t('startPage'));
-      const field = el('input');
-      field.type = 'number';
-      field.min = '1';
-      field.max = String(Number.MAX_SAFE_INTEGER);
-      field.step = '1';
-      field.required = true;
-      field.value = String(this.route.page);
-      label.append(field);
-      const submit = el('button', '', t('jumpToPage'));
-      submit.type = 'submit';
-      form.append(label, submit);
-      form.addEventListener('submit', event => {
-        event.preventDefault();
-        const page = field.valueAsNumber;
-        if (!Number.isSafeInteger(page) || page < 1) return;
-        const url = new URL(location.href);
-        url.hash = '';
-        if (page === 1) url.searchParams.delete('p');
-        else url.searchParams.set('p', String(page));
-        if (url.href === location.href) window.scrollTo({top:0,behavior:'instant'});
-        else location.assign(url.href);
-      }, {signal:this.signal});
-      return form;
-    }
-
-    setButtons() {
-      this.flow.setAttribute('aria-pressed', String(this.preference === 'flow' && !this.failedFirst));
-      this.grid.setAttribute('aria-pressed', String(this.preference === 'grid' || !!this.failedFirst));
-    }
-
-    select(preference) {
-      if (this.preference === preference && !this.failedFirst) return;
-      chrome.storage.local.set({ [viewPreference]: preference }).catch(() => {});
-      this.dispose();
-      active = new FeedView(this.route, preference);
-    }
-
-    restoreNative() {
-      for (const node of this.hiddenNative) node.removeAttribute('data-pff-obscured');
-      this.hiddenNative.clear();
-      this.clearPageLayout();
-      this.showing = false;
-    }
-
-    clearPageLayout() {
-      this.columnObserver.disconnect();
-      for (const column of this.columns) column.style.removeProperty('--pff-column-offset');
-      this.columns = [];
-      for (const [node, names] of this.pageMarks) {
-        for (const name of names) node.removeAttribute(name);
-      }
-      this.pageMarks.clear();
-      this.shell.classList.remove('pff-timeline');
-      this.layoutTarget = null;
-    }
-
-    centerColumns() {
-      const center = document.documentElement.clientWidth / 2;
-      const positions = this.columns.map(column => {
-        const {left, width} = column.getBoundingClientRect();
-        const current = parseFloat(column.style.getPropertyValue('--pff-column-offset')) || 0;
-        return {column, current, offset: width ? current + center - left - width / 2 : 0};
-      });
-      for (const {column, current, offset} of positions) {
-        if (Math.abs(offset) < 0.25) column.style.removeProperty('--pff-column-offset');
-        else if (Math.abs(offset - current) >= 0.125) column.style.setProperty('--pff-column-offset', `${offset}px`);
-      }
-      this.schedulePosition();
-    }
-
-    alignPageLayout() {
-      if (this.layoutTarget === this.target && !this.pageLayoutDirty) return;
-      this.pageLayoutDirty = false;
-      this.layoutTarget = this.target;
-      const previous = this.pageMarks;
-      this.pageMarks = new Map();
-      const mark = (node, name) => {
-        if (!this.pageMarks.has(node)) this.pageMarks.set(node, new Set());
-        this.pageMarks.get(node).add(name);
-        if (!node.hasAttribute(name)) node.setAttribute(name, '');
-      };
-      mark(document.documentElement, 'data-pff-page');
-      this.shell.classList.add('pff-timeline');
-      const rows = nativeFilterRows(this.target, mark, this.route.mode);
-      const globalHeader = nativeGlobalHeader(this.target, rows);
-      if (globalHeader) {
-        mark(document.documentElement, 'data-pff-feed-compact-header');
-        mark(globalHeader, 'data-pff-feed-global-header');
-      }
-      for (const row of rows) mark(row, 'data-pff-filter-row');
-      const filterRows = [...rows];
-      const filterColumns = filterRows.filter(row => !filterRows.some(other => other !== row && other.contains(row)));
-      const columns = [this.shell, ...filterColumns];
-      for (const column of columns) mark(column, 'data-pff-viewport-column');
-      for (const column of this.columns) {
-        if (!columns.includes(column)) column.style.removeProperty('--pff-column-offset');
-      }
-      this.columns = columns;
-      this.columnObserver.disconnect();
-      this.columnObserver.observe(document.documentElement);
-      for (const parent of new Set(columns.map(column => column.parentElement))) this.columnObserver.observe(parent);
-      // Remove the native grid's outer spacing up to the shared filter/list wrapper.
-      // Stop before page chrome, global headers, or unrelated sidebar columns.
-      for (let node = this.target.parentElement; node && node !== document.body; node = node.parentElement) {
-        if (node.querySelector(':is(aside, header, [role="banner"]):not(.pff-shell *)')) break;
-        mark(node, 'data-pff-page-spacing');
-        if (node.matches('main,[role="main"]') || !rows.size || [...rows].every(row => node.contains(row))) break;
-      }
-      for (const [node, names] of previous) {
-        for (const name of names) if (!this.pageMarks.get(node)?.has(name)) node.removeAttribute(name);
-      }
-      this.centerColumns();
-    }
-
-    hideNative(node) {
-      node.setAttribute('data-pff-obscured', '');
-      this.hiddenNative.add(node);
-    }
-
-    syncDom() {
-      if (!this.target?.isConnected || this.needsMatch) {
-        this.target = findGrid(this.firstIds);
-        this.needsMatch = false;
-      }
-      if (!this.target) {
-        this.restoreNative();
-        this.shell.classList.add('pff-docked');
-        if (this.shell.parentElement !== document.body) document.body.append(this.shell);
-        if (this.firstIds?.size && !this.failedFirst && this.notice.textContent !== t('waitingForGrid')) {
-          this.notice.textContent = t('waitingForGrid');
-        }
-        this.stream.hidden = this.footer.hidden = this.position.hidden = true;
-        return;
-      }
-      this.shell.classList.remove('pff-docked');
-      if (this.shell.nextElementSibling !== this.target) this.target.before(this.shell);
-      this.showing = this.preference === 'flow' && this.firstIds !== null && !this.failedFirst;
-      this.stream.hidden = this.footer.hidden = !this.showing;
-      if (!this.showing) {
-        this.position.hidden = true;
-        this.clearPageLayout();
-        return;
-      }
-      this.alignPageLayout();
-      this.notice.textContent = '';
-      if (!this.hiddenNative.has(this.target)) this.hideNative(this.target);
-      this.navigation.sync();
-      this.schedulePosition();
-      const scope = this.target.closest('section,main,[role="main"]') || this.target.parentElement;
-      for (const nav of scope.querySelectorAll('nav, [role="navigation"]')) {
-        if (this.hiddenNative.has(nav)) continue;
-        const links = Array.from(nav.querySelectorAll('a[href]'));
-        if (links.length && links.every(a => a.pathname === location.pathname && new URL(a.href).searchParams.has('p'))) this.hideNative(nav);
-      }
-    }
-
-    async load() {
-      if (this.busy || this.ended || this.signal.aborted || this.preference !== 'flow') return;
-      this.busy = true;
-      this.failed = false;
-      this.failedFirst = false;
-      this.pausedForOverlap = false;
-      const first = this.firstIds === null;
-      const message = first ? this.notice : this.footer;
-      message.textContent = t('loadingWorks');
-      try {
-        const { works, hasNext, ids } = await PFF.api.list(this.page, this.route.mode, this.signal);
-        if (this.signal.aborted) return;
-        // Construct each batch offline before advancing so a failed render can retry.
-        const pageIds = new Set((ids || works.map(work => work.id)).map(String));
-        const batch = new Map();
-        for (const work of works) {
-          const id = String(work.id);
-          if (!work.unavailable && !this.artworks.has(id) && !batch.has(id)) batch.set(id, work);
-        }
-        const fragment = document.createDocumentFragment();
-        const additions = [];
-        for (const [id, work] of batch) {
-          const card = makeCard(this, work);
-          additions.push({id, work, card});
-          this.cardPositions.set(card, {page:this.page,index:additions.length,total:batch.size});
-          fragment.append(card);
-        }
-        this.stream.append(fragment);
-        for (const {id, work, card} of additions) this.artworks.set(id, {work, card});
-        if (first) {
-          this.firstIds = pageIds;
-          this.needsMatch = true;
-        }
-        this.page++;
-        const duplicatePage = !batch.size && works.some(work => this.artworks.has(String(work.id)));
-        this.ended = !hasNext;
-        this.pausedForOverlap = hasNext && duplicatePage && this.repeatedPage;
-        this.repeatedPage = duplicatePage;
-        this.footer.textContent = this.ended ? (this.stream.childElementCount ? t('endOfFeed') : t('emptyFeed')) : '';
-        if (this.pausedForOverlap) this.footer.append(button(t('continueLoading'), 'pff-retry', () => this.load()));
-        this.syncDom();
-        if (first && !this.firstIds.size) this.notice.textContent = this.route.page === 1 ? t('emptyFeed') :
-          t('emptyFeedPage', this.route.page);
-        if (!this.ended && !this.pausedForOverlap && this.showing) {
-          // Reobserve after appending: an unusually short page can leave the
-          // sentinel continuously intersecting, without another change event.
-          this.bottom.unobserve(this.footer);
-          this.bottom.observe(this.footer);
-        }
-      } catch (reason) {
-        if (this.signal.aborted) return;
-        this.failed = true;
-        this.failedFirst = first;
-        if (first) { this.restoreNative(); this.syncDom(); }
-        const retry = button(t('retry'), 'pff-retry', () => this.load());
-        message.replaceChildren(document.createTextNode((reason.message || t('loadFailed')) + ' '), retry);
-      } finally {
-        this.busy = false;
-        this.setButtons();
-      }
-    }
-
-    dispose() {
-      cancelAnimationFrame(this.positionFrame);
-      this.bottom.disconnect();
-      this.restoreNative();
-      this.position.remove();
-      super.dispose();
-    }
-  }
-
-  // The official profile and its works are sibling branches. Leave the first
-  // branch mounted so Pixiv owns the real follow button and its recommendations.
-  function nativeArtistLayout(scope, id, profileName) {
-    const h1 = scope.querySelector('h1:not(.pff-shell *)');
-    if (!h1) return null;
-    const artistLink = path => new RegExp('^/(?:[a-z]{2}(?:-[a-z]{2})?/)?users/' + id + path + '/?$', 'i');
-    const artistURL = artistLink('(?:/[^/]+)?');
-    const worksURL = artistLink('/(?:artworks|illustrations|manga)');
-    for (let header = h1.parentElement; header && header !== scope; header = header.parentElement) {
-      let gallery = header.nextElementSibling;
-      if (gallery?.classList.contains('pff-shell')) gallery = gallery.nextElementSibling;
-      if (!gallery || gallery.matches('aside,footer,dialog,[role="dialog"]')) continue;
-      const controls = header.querySelectorAll('button.gtm-profile-follow-button-follow,button[data-click-label="follow"],[role="button"][data-click-label="follow"]');
-      const button = Array.from(controls).find(control => {
-        if (control.closest('.pff-shell')) return false;
-        const marker = control.closest('[data-ga4-label="follow_button"][data-ga4-entity-id]');
-        const owners = [control.dataset.gtmUserId, control.dataset.ga4EntityId, marker?.dataset.ga4EntityId].filter(Boolean);
-        return owners.length ? owners.every(owner => owner === id || owner === 'user/' + id) :
-          control.classList.contains('gtm-profile-follow-button-follow') || controls.length === 1;
-      });
-      if (!button) continue;
-      const tabs = Array.from(gallery.querySelectorAll('a[href*="/users/"]'));
-      const ownWorkTab = tabs.some(a => a.origin === location.origin && worksURL.test(a.pathname));
-      if (!ownWorkTab && !gallery.querySelector('a[href*="/artworks/"]')) continue;
-      if (!button.dataset.gtmUserId && !button.dataset.ga4EntityId && !button.closest('[data-ga4-label="follow_button"][data-ga4-entity-id]') &&
-          !ownWorkTab && h1.textContent.trim() !== profileName &&
-          !Array.from(header.querySelectorAll('a[href*="/users/"]')).some(a => a.origin === location.origin && artistURL.test(a.pathname))) continue;
-      return {header, gallery};
-    }
-    return null;
-  }
-
-  class ArtistView extends TimelineView {
-    constructor(pageRoute) {
-      super(pageRoute);
-      this.shell.classList.add('pff-timeline', 'pff-direct-artist');
-      this.shell.append(this.toolStatus);
-      this.syncDom();
-    }
-
-    syncDom() {
-      const scope = this.scope?.isConnected ? this.scope :
-        document.querySelector('main:not(.pff-shell *), [role="main"]:not(.pff-shell *), .__top_side_menu_body');
-      this.lastHash = location.hash;
-      this.pageLayoutDirty = false;
-      this.scope = scope;
-      if (!scope) {
-        this.clearNativeLayout();
-        this.showing = false;
-        document.documentElement.removeAttribute('data-pff-page');
-        this.shell.remove();
-        return;
-      }
-      const rootName = this.shell.querySelector('.pff-artist-view .pff-artist-name')?.textContent.trim();
-      const layout = nativeArtistLayout(scope, this.route.id, rootName);
-      const header = layout?.header;
-      const target = header ? layout.gallery : scope;
-      if (this.target !== target || this.header !== header) this.clearNativeLayout();
-      this.target = target;
-      this.header = header;
-      if (this.shell.nextElementSibling !== target) target.before(this.shell);
-      this.showing = true;
-      header?.toggleAttribute('data-pff-profile-header', true);
-      this.syncHeaderVisibility();
-      target.toggleAttribute('data-pff-obscured', true);
-      document.documentElement.toggleAttribute('data-pff-page', true);
-      this.navigation.sync();
-    }
-
-    syncHeaderVisibility() {
-      const hash = location.hash;
-      const nestedArtist = /^#pff-artist=(\d+)(?:\/(?:illustrations|manga))?$/.exec(hash);
-      const otherPane = /^#pff-work=\d+$/.test(hash) || Boolean(nestedArtist && nestedArtist[1] !== this.route.id);
-      this.shell.classList.toggle('pff-native-profile-ready', Boolean(this.header) && !otherPane);
-      this.header?.toggleAttribute('data-pff-obscured', otherPane);
-    }
-
-    clearNativeLayout() {
-      this.target?.removeAttribute('data-pff-obscured');
-      this.header?.removeAttribute('data-pff-obscured');
-      this.header?.removeAttribute('data-pff-profile-header');
-      this.shell.classList.remove('pff-native-profile-ready');
-      this.header = this.target = null;
-    }
-
-    dispose() {
-      this.clearNativeLayout();
-      if (this.showing) document.documentElement.removeAttribute('data-pff-page');
-      super.dispose();
-    }
-  }
-
-  let lastKey;
-  chrome.runtime.onMessage.addListener((message, sender, respond) => {
-    if (sender.id !== chrome.runtime.id || message?.type !== 'pffOpenSettings') return;
-    if (!active || route()?.key !== active.route.key) {
-      respond({ok: false, error: t('openSettingsOnFeed')});
-      return;
-    }
-    active.openPanel('openSettings').then(respond);
-    return true;
-  });
-  async function reconcile() {
-    scheduled = false;
-    const pageRoute = route();
-    const key = pageRoute?.key || '';
-    if (key !== lastKey) {
-      active?.dispose();
-      active = null;
-      lastKey = key;
-      if (!pageRoute) return;
-      if (pageRoute.kind === 'artist') { active = new ArtistView(pageRoute); return; }
-      const stored = await chrome.storage.local.get(viewPreference).catch(() => ({}));
-      if (route()?.key !== key || active) return;
-      const preference = !standalone.matches && stored[viewPreference] === 'grid' ? 'grid' : 'flow';
-      active = new FeedView(pageRoute, preference);
-    } else if (active && (active.pageLayoutDirty || (active instanceof ArtistView && active.lastHash !== location.hash) ||
-        !active.target?.isConnected || !active.shell.isConnected || active.shell.nextElementSibling !== active.target)) {
-      active.syncDom();
-    }
-  }
-  function schedule() {
-    if (!scheduled) { scheduled = true; requestAnimationFrame(reconcile); }
-  }
-  new MutationObserver(records => {
-    if (active instanceof FeedView && active.showing && records.some(({target}) => target instanceof Element &&
-        !target.closest('.pff-shell, .pff-feed-position, [data-pff-obscured], dialog, [role="dialog"]'))) active.pageLayoutDirty = true;
-    if (active instanceof ArtistView &&
-        (!active.header?.isConnected || records.some(({target}) => active.header.contains(target))) &&
-        records.some(({target}) => target instanceof Element && ((!target.closest('.pff-shell') && active.scope?.contains(target)) ||
-          (!active.header && target.closest('.pff-artist-identity'))))) active.pageLayoutDirty = true;
-    if (active || route()) schedule();
-  }).observe(document.documentElement, { childList: true, subtree: true });
-  window.addEventListener('popstate', schedule);
-  window.addEventListener('pageshow', schedule);
-  window.navigation?.addEventListener('currententrychange', schedule);
-  schedule();
+  PFF.timeline = {TimelineView, makeCard};
 })();

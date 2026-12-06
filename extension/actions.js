@@ -21,6 +21,10 @@
     saved: 'm5.5 9.5 4.1 4.1 8.8-9M4 15.6v3.2c0 .9.6 1.6 1.6 1.6h12.8c1 0 1.6-.7 1.6-1.6v-3.2',
     partial: 'M5.5 10h1m5 0h1m5 0h1M4 15.6v3.2c0 .9.6 1.6 1.6 1.6h12.8c1 0 1.6-.7 1.6-1.6v-3.2',
     history: 'M4 10a8 8 0 1 1 .6 7M4 4.5V10h5.5M12 7.5V12l3 2',
+    calendar: 'M7 3v4m10-4v4M4 10h16M5 5h14a1 1 0 0 1 1 1v14H4V6a1 1 0 0 1 1-1Z',
+    refresh: 'M20 10a8 8 0 1 0-1.5 7M20 4v6h-6',
+    up: 'M12 20V4m-7 7 7-7 7 7',
+    external: 'M14 3h7v7m0-7L10 14M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5',
     previous: 'm14.5 5.5-6.3 6.5 6.3 6.5',
     next: 'm9.5 5.5 6.3 6.5-6.3 6.5'
   };
@@ -131,12 +135,14 @@
       const x = viewport?.offsetLeft || 0, y = viewport?.offsetTop || 0;
       const width = viewport?.width || document.documentElement.clientWidth;
       const height = viewport?.height || document.documentElement.clientHeight;
-      if (rect.bottom <= y || rect.top >= y + height || rect.right <= x || rect.left >= x + width) {
+      const heading = summary.closest('.pff-app-page')?.querySelector('.pff-app-heading');
+      const top = Math.max(y, heading?.getBoundingClientRect().bottom || y);
+      if (rect.bottom <= top || rect.top >= y + height || rect.right <= x || rect.left >= x + width) {
         menu.open = false;
         return;
       }
       const edge = 8, gap = 4;
-      const above = rect.top - y - edge - gap;
+      const above = rect.top - top - edge - gap;
       const below = y + height - rect.bottom - edge - gap;
       panel.style.setProperty('--pff-menu-width', Math.max(0, width - edge * 2) + 'px');
       const contentHeight = panel.scrollHeight + panel.offsetHeight - panel.clientHeight;
@@ -171,6 +177,76 @@
       summary.focus({preventScroll: true});
     });
     return {menu, summary, item};
+  }
+
+  function shareControl(work, signal, url) {
+    const announcement = document.createElement('span');
+    announcement.className = 'pff-sr-only';
+    announcement.setAttribute('role', 'status');
+    const shareData = {title: work.title, url: url};
+    const share = createMenu(t('share'), 'share', signal, () => {
+      systemItem.hidden = !(typeof navigator.share === 'function' && (!navigator.canShare || navigator.canShare(shareData)));
+    });
+    share.menu.classList.add('pff-share-menu');
+    share.summary.classList.add('pff-action-share');
+    share.item(t('copyLink'), copyLink, 'link');
+    const systemItem = share.item(t('shareVia'), shareViaSystem, 'share');
+    systemItem.hidden = true;
+    const shareRecovery = document.createElement('div');
+    shareRecovery.className = 'pff-actions-recovery pff-share-recovery';
+    let copiedTimer;
+    signal.addEventListener('abort', () => clearTimeout(copiedTimer), {once:true});
+
+    async function copyLink() {
+      shareRecovery.replaceChildren();
+      try {
+        await navigator.clipboard.writeText(url);
+      } catch {
+        if (signal.aborted) return;
+        const field = document.createElement('input');
+        field.className = 'pff-share-url';
+        field.readOnly = true;
+        field.value = url;
+        field.setAttribute('aria-label', t('artworkLink'));
+        shareRecovery.append(field);
+        field.focus({preventScroll:true});
+        field.select();
+        let copied = false;
+        try { copied = document.execCommand('copy'); } catch { /* The selected link remains available for manual copy. */ }
+        if (!copied) {
+          const message = document.createElement('span');
+          message.textContent = t('copyLinkManually');
+          shareRecovery.prepend(message);
+          return;
+        }
+        shareRecovery.replaceChildren();
+        share.summary.focus({preventScroll:true});
+      }
+      if (signal.aborted) return;
+      clearTimeout(copiedTimer);
+      announcement.textContent = share.summary.title = t('linkCopied');
+      share.summary.toggleAttribute('data-copied', true);
+      share.summary.replaceChildren(actionGlyph('check'));
+      copiedTimer = setTimeout(() => {
+        share.summary.removeAttribute('data-copied');
+        share.summary.title = t('share');
+        share.summary.replaceChildren(actionGlyph('share'));
+      }, 1800);
+    }
+
+    async function shareViaSystem() {
+      shareRecovery.replaceChildren();
+      try {
+        await navigator.share(shareData);
+      } catch (error) {
+        if (error?.name === 'AbortError' || signal.aborted) return;
+        const message = document.createElement('span');
+        message.textContent = t('shareIncomplete');
+        shareRecovery.append(message, button(t('copyLink'), copyLink));
+      }
+    }
+
+    return {menu: share.menu, recovery: shareRecovery, announcement};
   }
 
   function mount(container, work) {
@@ -242,69 +318,7 @@
         more.item(t('separatePagesOnce'), () => download({mode: 'files'})));
     }
     const bookmarkItems = [more.item(t('publicBookmark'), () => bookmark('public')), more.item(t('privateBookmark'), () => bookmark('private'))];
-    const artworkLink = 'https://www.pixiv.net/artworks/' + encodeURIComponent(id);
-    const shareData = {title: work.title, url: artworkLink};
-    const share = createMenu(t('share'), 'share', lifetime.signal, () => {
-      systemItem.hidden = !(typeof navigator.share === 'function' && (!navigator.canShare || navigator.canShare(shareData)));
-    });
-    share.menu.classList.add('pff-share-menu');
-    share.summary.classList.add('pff-action-share');
-    share.item(t('copyLink'), copyLink, 'link');
-    const systemItem = share.item(t('shareVia'), shareViaSystem, 'share');
-    systemItem.hidden = true;
-    const shareRecovery = document.createElement('div');
-    shareRecovery.className = 'pff-actions-recovery pff-share-recovery';
-    let copiedTimer;
-    lifetime.signal.addEventListener('abort', () => clearTimeout(copiedTimer), {once:true});
-
-    async function copyLink() {
-      shareRecovery.replaceChildren();
-      try {
-        await navigator.clipboard.writeText(artworkLink);
-      } catch {
-        if (lifetime.signal.aborted) return;
-        const field = document.createElement('input');
-        field.className = 'pff-share-url';
-        field.readOnly = true;
-        field.value = artworkLink;
-        field.setAttribute('aria-label', t('artworkLink'));
-        shareRecovery.append(field);
-        field.focus({preventScroll:true});
-        field.select();
-        let copied = false;
-        try { copied = document.execCommand('copy'); } catch { /* The selected link remains available for manual copy. */ }
-        if (!copied) {
-          const message = document.createElement('span');
-          message.textContent = t('copyLinkManually');
-          shareRecovery.prepend(message);
-          return;
-        }
-        shareRecovery.replaceChildren();
-        share.summary.focus({preventScroll:true});
-      }
-      if (lifetime.signal.aborted) return;
-      clearTimeout(copiedTimer);
-      announcement.textContent = share.summary.title = t('linkCopied');
-      share.summary.toggleAttribute('data-copied', true);
-      share.summary.replaceChildren(actionGlyph('check'));
-      copiedTimer = setTimeout(() => {
-        share.summary.removeAttribute('data-copied');
-        share.summary.title = t('share');
-        share.summary.replaceChildren(actionGlyph('share'));
-      }, 1800);
-    }
-
-    async function shareViaSystem() {
-      shareRecovery.replaceChildren();
-      try {
-        await navigator.share(shareData);
-      } catch (error) {
-        if (error?.name === 'AbortError' || lifetime.signal.aborted) return;
-        const message = document.createElement('span');
-        message.textContent = t('shareIncomplete');
-        shareRecovery.append(message, button(t('copyLink'), copyLink));
-      }
-    }
+    const share = shareControl(work, lifetime.signal, 'https://www.pixiv.net/artworks/' + encodeURIComponent(id));
 
     const status = document.createElement('div');
     status.className = 'pff-actions-status';
@@ -333,7 +347,7 @@
       status.append(notice);
     }
     tools.append(more.menu, share.menu, downloadButton);
-    root.append(row, status, markRecovery, shareRecovery, announcement);
+    root.append(row, status, markRecovery, share.recovery, share.announcement, announcement);
     container.append(root);
 
     function setStats(values) {
@@ -359,6 +373,7 @@
 
     function renderButtons() {
       const downloading = downloadBusy();
+      downloadButton.setAttribute('aria-busy', String(activeDownloads.get(id)?.has(undefined) === true));
       const liked = social.like.active, bookmarked = social.bookmark.active;
       drawStat(likeButton, social.like.count, liked ? t('liked') : t('like'), liked ? t('liked') : t('like'));
       drawStat(bookmarkButton, social.bookmark.count, bookmarked ? t('bookmarked') : t('bookmark'), bookmarked ? t('removeBookmark') : t('bookmark'));
@@ -372,7 +387,10 @@
       if (!views.hidden) drawStat(views, viewCount, t('viewCount', counts.format(viewCount)), t('views'));
       for (const control of bookmarkItems) control.disabled = bookmarked || bookmarkButton.disabled;
       for (const control of [downloadButton, ...downloadItems]) control.disabled = downloading;
-      for (const [index, control] of pageButtons) control.disabled = downloadBusy(index);
+      for (const [index, control] of pageButtons) {
+        control.disabled = downloadBusy(index);
+        control.setAttribute('aria-busy', String(activeDownloads.get(id)?.has(index) === true));
+      }
       for (const [index, notice] of fileNotices) {
         const retry = notice.querySelector('button');
         if (retry) retry.disabled = downloadBusy(index);
@@ -506,6 +524,7 @@
         const control = button('', () => download({index}));
         control.className = 'pff-page-save';
         control.disabled = downloadBusy(index);
+        control.setAttribute('aria-busy', String(activeDownloads.get(id)?.has(index) === true));
         pageButtons.set(index, control);
         markPage(control, index);
         return control;
@@ -529,5 +548,5 @@
       }
     };
   }
-  app.actions = Object.freeze({mount, icon});
+  app.actions = Object.freeze({mount, icon, glyph: actionGlyph, share: shareControl});
 })();

@@ -57,13 +57,14 @@
 .pff-artist-links a { max-width: 100%; overflow-wrap: anywhere; }
 .pff-artist-tabs {
   display: flex;
-  gap: 4px;
+  gap: 0;
   border-bottom: 1px solid var(--pff-line);
-  padding-inline: 12px;
+  padding-inline: 0;
 }
 .pff-artist-tabs a {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   position: relative;
   padding: 9px 12px;
   color: var(--pff-muted);
@@ -73,6 +74,17 @@
   text-decoration: none;
 }
 .pff-artist-tabs a[aria-current="page"] { color: var(--pff-ink); font-weight: 650; }
+.pff-artist-native.pff-artist-open-original {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+  border: 0;
+  border-radius: 50%;
+  color: var(--pff-muted);
+}
+.pff-artist-open-original .pff-icon { width: 20px; height: 20px; }
 .pff-artist-tabs a[aria-current="page"]::after {
   content: "";
   position: absolute;
