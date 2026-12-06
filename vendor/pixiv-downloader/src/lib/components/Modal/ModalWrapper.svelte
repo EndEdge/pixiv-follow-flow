@@ -1,6 +1,8 @@
 <script lang="ts">
   import { getModalStore } from '@skeletonlabs/skeleton';
   import githubMark from '@/assets/github-mark.svg?src';
+  import { projectRepository } from '@/lib/project';
+  import { t } from '@/lib/i18n.svelte';
 
   import type { Snippet } from 'svelte';
 
@@ -36,7 +38,9 @@
     <div class="absolute top-2 right-2 z-1 select-none flex items-center gap-1">
       <a
         target="_blank"
-        href="https://github.com/drunkg00se/Pixiv-Downloader"
+        href={projectRepository}
+        rel="noopener noreferrer"
+        aria-label={t('flow.projectRepository')}
         class="w-5 fill-current"
       >
         {@html githubMark}

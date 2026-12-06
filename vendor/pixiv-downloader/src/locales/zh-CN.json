@@ -196,6 +196,15 @@
     }
   },
   "flow": {
+    "feedbackAndCredits": "反馈与致谢",
+    "projectFeedback": "反馈",
+    "projectFeedbackDescription": "Pixiv 关注流的问题和改进建议，请在本项目仓库反馈。",
+    "reportIssue": "反馈问题或提出建议",
+    "projectRepository": "项目仓库",
+    "downloadEngineCredits": "下载引擎与致谢",
+    "downloadEngineAttribution": "下载功能基于 drunkg00se 及贡献者维护的 Pixiv-Downloader，感谢他们的工作。",
+    "thirdPartyNotices": "第三方许可与致谢",
+    "releaseNotes": "发布记录",
     "unknownTransfer": "未知的数据请求。",
     "downloadConnectionClosed": "下载连接已关闭。",
     "transferCanceled": "下载已取消。",

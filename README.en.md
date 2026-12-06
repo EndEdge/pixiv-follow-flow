@@ -55,6 +55,8 @@ The extension uses Pixiv’s website interfaces. Changes to those interfaces can
 
 [MIT](LICENSE). The downloader is based on Pixiv-Downloader. See the [third-party notices](extension/THIRD-PARTY-NOTICES.txt) for licenses and attribution.
 
+Use [this project's issue tracker](https://github.com/EndEdge/pixiv-follow-flow/issues) for extension feedback. Download settings include a Feedback & credits page linking to this project and acknowledging the upstream download engine.
+
 ## Build from source
 
 Use Node.js 24 to rebuild the download module and third-party notices. The build writes its output to `extension/`.

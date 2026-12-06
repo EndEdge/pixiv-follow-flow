@@ -2,6 +2,9 @@
   import creditCode from '@/assets/credit.png';
   import ModalWrapper from '../ModalWrapper.svelte';
   import { t } from '@/lib/i18n.svelte';
+  import { GM_info } from '$';
+  import { isFlowProject, projectRepository } from '@/lib/project';
+  import FlowFeedback from '../Config/Panels/FlowFeedback.svelte';
 
   interface Props {
     parent: { onClose: () => void };
@@ -18,6 +21,15 @@
 </script>
 
 <ModalWrapper {parent}>
+  {#if isFlowProject}
+    <header class="modal-header text-2xl font-bold">Pixiv Following Feed {GM_info.version}</header>
+    <article class="modal-body mt-4 space-y-6">
+      <a href={projectRepository + '/releases'} target="_blank" rel="noopener noreferrer" class="anchor">
+        {t('flow.releaseNotes')}
+      </a>
+      <FlowFeedback />
+    </article>
+  {:else}
   <header class="modal-header text-2xl font-bold">Pixiv Downloader {__VERSION__}</header>
 
   <article class="modal-body mt-4">
@@ -53,4 +65,5 @@
       </div>
     </div>
   </footer>
+  {/if}
 </ModalWrapper>

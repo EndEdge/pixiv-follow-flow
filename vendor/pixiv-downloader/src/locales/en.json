@@ -196,6 +196,15 @@
     }
   },
   "flow": {
+    "feedbackAndCredits": "Feedback & credits",
+    "projectFeedback": "Feedback",
+    "projectFeedbackDescription": "Report issues and suggest improvements for Pixiv Following Feed in this project's repository.",
+    "reportIssue": "Report an issue or suggest an improvement",
+    "projectRepository": "Project repository",
+    "downloadEngineCredits": "Download engine & credits",
+    "downloadEngineAttribution": "Downloads use Pixiv-Downloader by drunkg00se and its contributors. Thanks to the original author and contributors.",
+    "thirdPartyNotices": "Third-party licenses & attribution",
+    "releaseNotes": "Release notes",
     "unknownTransfer": "Unknown data request.",
     "downloadConnectionClosed": "The download connection closed.",
     "transferCanceled": "Download canceled.",

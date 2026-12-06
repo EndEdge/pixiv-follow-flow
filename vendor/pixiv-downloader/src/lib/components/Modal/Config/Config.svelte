@@ -7,6 +7,8 @@
   import DownloadHistory from './Panels/DownloadHistory.svelte';
   import Others from './Panels/Others.svelte';
   import FeedBack from './Panels/FeedBack.svelte';
+  import FlowFeedback from './Panels/FlowFeedback.svelte';
+  import { isFlowProject } from '@/lib/project';
   import Auth from './Panels/Auth.svelte';
 
   import menuOpen from '@/assets/menu-open.svg?src';
@@ -48,8 +50,8 @@
       show: Object.values(userAuthentication).some((val) => val !== null)
     },
     {
-      name: () => t('setting.feedback.title'),
-      component: FeedBack
+      name: () => t(isFlowProject ? 'flow.feedbackAndCredits' : 'setting.feedback.title'),
+      component: isFlowProject ? FlowFeedback : FeedBack
     }
   ];
 

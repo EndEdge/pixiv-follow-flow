@@ -2327,6 +2327,52 @@ const server = https.createServer(
       "download settings fit the viewport at 150%",
     );
     await inspectSurface("download-settings-150");
+    await settingsSurface
+      .getByText(/^(Feedback & credits|反馈与致谢)$/, { exact: true })
+      .first()
+      .click();
+    const projectUrl = "https://github.com/EndEdge/pixiv-follow-flow";
+    assert.equal(
+      await settingsSurface
+        .getByRole("link", { name: /^(Project repository|项目仓库)$/ })
+        .getAttribute("href"),
+      projectUrl,
+    );
+    assert.equal(
+      await settingsSurface
+        .getByRole("link", { name: /Report an issue or suggest|反馈问题或提出建议/ })
+        .getAttribute("href"),
+      projectUrl + "/issues",
+    );
+    assert.equal(
+      await settingsSurface
+        .getByRole("link", { name: "Pixiv Following Feed", exact: true })
+        .getAttribute("href"),
+      projectUrl,
+    );
+    assert.equal(
+      await settingsSurface
+        .getByRole("link", { name: "Pixiv-Downloader", exact: true })
+        .getAttribute("href"),
+      "https://github.com/drunkg00se/Pixiv-Downloader",
+    );
+    assert.equal(
+      await settingsSurface
+        .getByRole("link", { name: /Third-party licenses|第三方许可与致谢/ })
+        .getAttribute("href"),
+      projectUrl + "/blob/main/extension/THIRD-PARTY-NOTICES.txt",
+    );
+    assert.equal(await settingsSurface.locator("img").count(), 0);
+    assert.doesNotMatch(
+      await settingsSurface.innerText(),
+      /赞赏|赞助|打赏|扫码|Donate|buy me|give me a/i,
+    );
+    assert.equal(
+      await settingsSurface.locator('a[href*="Pixiv-Downloader/issues"]').count(),
+      0,
+    );
+    await inspectSurface("feedback-credits-150");
+    console.log("PASS project feedback links, upstream attribution, and no copied sponsorship");
     await zoom(1);
     await page
       .locator(".modal-backdrop")
